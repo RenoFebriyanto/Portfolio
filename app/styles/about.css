@@ -18,9 +18,8 @@
 .about-bio-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   margin-bottom: 32px;
-  max-width: 65ch;
 }
 
 .about-bio {
@@ -34,62 +33,31 @@
   font-weight: 600;
 }
 
-/* Structured 2x2 Capability Index */
-.about-capabilities-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.about-capabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 36px;
 }
 
-.about-cap-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 16px;
+.about-cap-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  transition: border-color 0.2s ease, transform 0.2s var(--ease-smooth);
-}
-
-.about-cap-item:hover {
-  border-color: var(--border-dim);
-  transform: translateY(-2px);
-}
-
-.about-cap-num {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  padding-top: 2px;
-}
-
-.about-cap-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.about-cap-title {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--ink-primary);
-}
-
-.about-cap-detail {
-  font-size: 12.5px;
-  color: var(--ink-secondary);
-  line-height: 1.45;
 }
 
 .about-stats-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 12px;
   padding-top: 28px;
   border-top: 1px solid var(--border-subtle);
 }
@@ -109,10 +77,6 @@
   color: var(--ink-primary);
 }
 
-.stat-accent {
-  color: var(--ink-secondary);
-}
-
 .stat-label {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -123,8 +87,6 @@
 
 /* Right Portrait & Metadata Card */
 .about-card {
-  position: sticky;
-  top: calc(var(--nav-height) + 24px);
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
@@ -198,8 +160,24 @@
 }
 
 .about-meta-role {
-  font-size: 12.5px;
-  color: var(--ink-secondary);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.about-meta-available {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2E7D47;
+}
+
+.about-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #3ECF6A;
+  flex-shrink: 0;
+  box-shadow: 0 0 5px #3ECF6A;
 }
 
 @media (max-width: 900px) {
@@ -207,18 +185,8 @@
     grid-template-columns: 1fr;
   }
 
-  .about-card {
-    position: static;
-  }
-
   .about-stats-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-  }
-}
-
-@media (max-width: 560px) {
-  .about-capabilities-grid {
-    grid-template-columns: 1fr;
   }
 }
