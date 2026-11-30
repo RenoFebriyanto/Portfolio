@@ -1,6 +1,8 @@
+
+
 const SKILLS_DATA = [
   {
-    key: 'game', num: '01', icon: '/Assets/icons/TechGame.png', title: 'Game Dev',
+    key: 'game', icon: '/Assets/icons/TechGame.png', title: 'Game Dev',
     skills: [
       { name: 'Unity',          level: 85, label: 'Advanced'     },
       { name: 'C#',             level: 80, label: 'Advanced'     },
@@ -9,7 +11,7 @@ const SKILLS_DATA = [
     ],
   },
   {
-    key: 'art', num: '02', icon: '/Assets/icons/Tech3D.png', title: '3D & Art',
+    key: 'art', icon: '/Assets/icons/Tech3D.png', title: '3D & Art',
     skills: [
       { name: 'Blender',           level: 78, label: 'Advanced'     },
       { name: 'Substance Painter', level: 62, label: 'Intermediate' },
@@ -17,7 +19,7 @@ const SKILLS_DATA = [
     ],
   },
   {
-    key: 'code', num: '03', icon: '/Assets/icons/TechCode.png', title: 'Code & Web',
+    key: 'code', icon: '/Assets/icons/TechCode.png', title: 'Code & Web',
     skills: [
       { name: 'JavaScript', level: 58, label: 'Advanced'     },
       { name: 'HTML / CSS', level: 85, label: 'Advanced'     },
@@ -27,7 +29,7 @@ const SKILLS_DATA = [
     ],
   },
   {
-    key: 'tools', num: '04', icon: '/Assets/icons/TechTools.png', title: 'Tools',
+    key: 'tools', icon: '/Assets/icons/TechTools.png', title: 'Tools',
     skills: [
       { name: 'Git / GitHub', level: 80, label: 'Intermediate' },
       { name: 'Figma',        level: 66, label: 'Intermediate' },
@@ -46,7 +48,7 @@ export function Skills() {
         <div className="section-header-row reveal">
           <div>
             <span className="section-kicker">03 — Skills</span>
-            <h2 className="section-title-xl">Tech &amp;<br />Tools.</h2>
+            <h2 className="section-title-xl">Tech &<br />Tools.</h2>
           </div>
           <p className="section-lead">
             The tools and technologies I work with — from game engines and 3D software
@@ -54,7 +56,7 @@ export function Skills() {
           </p>
         </div>
 
-        {/* Skills matrix */}
+        {/* Skills grid */}
         <div className="skills-grid">
           {SKILLS_DATA.map((group, i) => (
             <div
@@ -66,35 +68,23 @@ export function Skills() {
                   <div className="skill-group-icon">
                     <img
                       src={group.icon}
-                      alt=""
-                      aria-hidden="true"
+                      alt={group.title}
                       className="skill-group-icon-img"
                       onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                     />
                   </div>
-                  <div className="skill-group-titles">
-                    <span className="skill-group-num">{group.num}</span>
-                    <h3 className="skill-group-title">{group.title}</h3>
-                  </div>
+                  <span className="skill-group-title">{group.title}</span>
                 </div>
-                <span className="skill-group-count">{group.skills.length} tools</span>
+                <span className="skill-group-count">{group.skills.length} skills</span>
               </div>
 
               <div className="skill-rows">
                 {group.skills.map(skill => (
                   <div key={skill.name} className="skill-row">
-                    <div className="skill-row-top">
-                      <span className="skill-name">{skill.name}</span>
-                      <span className={`skill-tier${skill.level >= 75 ? ' skill-tier--advanced' : ''}`}>
-                        {skill.label}
-                      </span>
-                    </div>
-                    <div className="skill-bar-track" aria-hidden="true">
-                      <div
-                        className="skill-bar-fill"
-                        style={{ width: `${skill.level}%` }}
-                      />
-                    </div>
+                    <span className="skill-name">{skill.name}</span>
+                    <span className={`skill-tier${skill.level >= 75 ? ' skill-tier--advanced' : ''}`}>
+                      {skill.label}
+                    </span>
                   </div>
                 ))}
               </div>

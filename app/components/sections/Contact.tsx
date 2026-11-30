@@ -3,18 +3,15 @@ import { sendContactEmail } from '~/utils/emailjs';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
-const EMAIL_ADDRESS = 'renofebriyanto94@gmail.com';
-
 const SOCIALS = [
-  { platform: 'GitHub',    handle: 'Reno Febriyanto',   href: 'https://github.com/RenoFebriyanto',           icon: '/Assets/icons/github.png'    },
-  { platform: 'LinkedIn',  handle: 'Reno Febriyanto',   href: 'https://www.linkedin.com/in/renofebriyanto/', icon: '/Assets/icons/linkedin.png'  },
-  { platform: 'itch.io',   handle: 'catmounth.itch.io', href: 'https://catmounth.itch.io/',                  icon: '/Assets/icons/itch-io.png'   },
-  { platform: 'Instagram', handle: '@norigaken',        href: 'https://www.instagram.com/norigaken/',        icon: '/Assets/icons/instagram.png' },
+  { platform: 'GitHub',    handle: 'Reno Febriyanto',    href: 'https://github.com/RenoFebriyanto',          icon: '/Assets/icons/github.png'    },
+  { platform: 'LinkedIn',  handle: 'Reno Febriyanto',    href: 'https://www.linkedin.com/in/renofebriyanto/', icon: '/Assets/icons/linkedin.png'  },
+  { platform: 'itch.io',   handle: 'catmounth.itch.io',  href: 'https://catmounth.itch.io/',                 icon: '/Assets/icons/itch-io.png'   },
+  { platform: 'Instagram', handle: '@norigaken',          href: 'https://www.instagram.com/norigaken/',       icon: '/Assets/icons/instagram.png' },
 ];
 
 export function Contact() {
   const [status, setStatus] = useState<Status>('idle');
-  const [copied, setCopied] = useState(false);
   const [form,   setForm]   = useState({ name: '', email: '', subject: '', message: '' });
   const [errors, setErrors] = useState<Partial<typeof form>>({});
 
@@ -36,16 +33,6 @@ export function Contact() {
     return Object.keys(e).length === 0;
   };
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL_ADDRESS);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard API unavailable; mailto link still works
-    }
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
@@ -65,12 +52,6 @@ export function Contact() {
     }
   };
 
-  const handleReset = () => {
-    setForm({ name: '', email: '', subject: '', message: '' });
-    setErrors({});
-    setStatus('idle');
-  };
-
   return (
     <section className="contact" id="contact">
       <div className="container">
@@ -82,29 +63,19 @@ export function Contact() {
           </div>
           <p className="section-lead">
             Open for freelance projects, collaborations, game jams, or just a good conversation
-            about Game Tech and 3D. Don&apos;t hesitate to reach out.
+            about Game Tech and 3D. Don't hesitate to reach out.
           </p>
         </div>
 
         <div className="contact-grid">
 
-          {/* Left: direct email + socials */}
+          {/* Left: info */}
           <div className="contact-info reveal reveal-delay-1">
             <div className="contact-email-box">
               <span className="contact-info-label">Direct Email</span>
-              <div className="contact-email-row">
-                <a href={`mailto:${EMAIL_ADDRESS}`} className="contact-email">
-                  {EMAIL_ADDRESS}
-                </a>
-                <button
-                  type="button"
-                  className={`contact-copy-btn${copied ? ' copied' : ''}`}
-                  onClick={handleCopyEmail}
-                  aria-label="Copy email address"
-                >
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
-              </div>
+              <a href="mailto:renofebriyanto94@gmail.com" className="contact-email">
+                renofebriyanto94@gmail.com
+              </a>
             </div>
 
             <div className="contact-socials">
@@ -120,8 +91,7 @@ export function Contact() {
                     <div className="social-link-icon">
                       <img
                         src={s.icon}
-                        alt=""
-                        aria-hidden="true"
+                        alt={s.platform}
                         className="social-icon-img"
                         onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
                       />
@@ -131,7 +101,7 @@ export function Contact() {
                       <span className="social-link-handle">{s.handle}</span>
                     </div>
                   </div>
-                  <span className="social-link-arrow" aria-hidden="true">→</span>
+                  <span className="social-link-arrow">→</span>
                 </a>
               ))}
             </div>
@@ -140,105 +110,77 @@ export function Contact() {
           {/* Right: form */}
           <div className="contact-form-wrap reveal reveal-delay-2">
             {status !== 'success' ? (
-              <>
-                <div className="contact-form-head">
-                  <h3 className="contact-form-title">Send a Message</h3>
-                  <p className="contact-form-sub">Usually replies within 24 hours.</p>
-                </div>
-
-                <form className="contact-form" onSubmit={handleSubmit} noValidate>
-                  <div className="form-row">
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="cf-name">Name</label>
-                      <input
-                        className="form-input"
-                        id="cf-name"
-                        type="text"
-                        placeholder="Your name"
-                        value={form.name}
-                        onChange={set('name')}
-                        aria-invalid={!!errors.name}
-                        aria-describedby={errors.name ? 'cf-name-error' : undefined}
-                      />
-                      {errors.name && (
-                        <span id="cf-name-error" className="form-error" role="alert">
-                          {errors.name}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="form-group">
-                      <label className="form-label" htmlFor="cf-email">Email</label>
-                      <input
-                        className="form-input"
-                        id="cf-email"
-                        type="email"
-                        placeholder="your@email.com"
-                        value={form.email}
-                        onChange={set('email')}
-                        aria-invalid={!!errors.email}
-                        aria-describedby={errors.email ? 'cf-email-error' : undefined}
-                      />
-                      {errors.email && (
-                        <span id="cf-email-error" className="form-error" role="alert">
-                          {errors.email}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
+              <form className="contact-form" onSubmit={handleSubmit} noValidate>
+                <div className="form-row">
                   <div className="form-group">
-                    <label className="form-label" htmlFor="cf-subject">Subject</label>
+                    <label className="form-label" htmlFor="cf-name">Name</label>
                     <input
                       className="form-input"
-                      id="cf-subject"
-                      type="text"
-                      placeholder="Project idea, collab, game jam…"
-                      value={form.subject}
-                      onChange={set('subject')}
+                      id="cf-name" type="text"
+                      placeholder="Your name"
+                      value={form.name}
+                      onChange={set('name')}
+                      aria-invalid={!!errors.name}
                     />
+                    {errors.name && <span className="form-error">{errors.name}</span>}
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label" htmlFor="cf-message">Message</label>
-                    <textarea
-                      className="form-textarea"
-                      id="cf-message"
-                      placeholder="Tell me about your project or idea…"
-                      value={form.message}
-                      onChange={set('message')}
-                      aria-invalid={!!errors.message}
-                      aria-describedby={errors.message ? 'cf-message-error' : undefined}
+                    <label className="form-label" htmlFor="cf-email">Email</label>
+                    <input
+                      className="form-input"
+                      id="cf-email" type="email"
+                      placeholder="your@email.com"
+                      value={form.email}
+                      onChange={set('email')}
+                      aria-invalid={!!errors.email}
                     />
-                    {errors.message && (
-                      <span id="cf-message-error" className="form-error" role="alert">
-                        {errors.message}
-                      </span>
-                    )}
+                    {errors.email && <span className="form-error">{errors.email}</span>}
                   </div>
+                </div>
 
-                  <button
-                    className="form-submit"
-                    type="submit"
-                    disabled={status === 'sending'}
-                  >
-                    {status === 'sending'
-                      ? 'Sending…'
-                      : status === 'error'
-                        ? 'Failed — Try Again'
-                        : <>Send Message <span className="form-submit-arrow" aria-hidden="true">→</span></>
-                    }
-                  </button>
-                </form>
-              </>
-            ) : (
-              <div className="form-success" role="status" aria-live="polite">
-                <div className="form-success-icon" aria-hidden="true">✓</div>
-                <div className="form-success-msg">Message Sent!</div>
-                <p className="form-success-sub">Thanks — I&apos;ll get back to you soon.</p>
-                <button type="button" className="pill-btn pill-btn--light" onClick={handleReset}>
-                  Send another message
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cf-subject">Subject</label>
+                  <input
+                    className="form-input"
+                    id="cf-subject" type="text"
+                    placeholder="Project idea, collab, game jam…"
+                    value={form.subject}
+                    onChange={set('subject')}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="cf-message">Message</label>
+                  <textarea
+                    className="form-textarea"
+                    id="cf-message"
+                    placeholder="Tell me about your project or idea…"
+                    value={form.message}
+                    onChange={set('message')}
+                    aria-invalid={!!errors.message}
+                  />
+                  {errors.message && <span className="form-error">{errors.message}</span>}
+                </div>
+
+                <button
+                  className="form-submit"
+                  type="submit"
+                  disabled={status === 'sending'}
+                >
+                  {status === 'sending'
+                    ? 'Sending…'
+                    : status === 'error'
+                      ? 'Failed — Try Again'
+                      : <> Send Message <span className="form-submit-arrow">→</span></>
+                  }
                 </button>
+              </form>
+            ) : (
+              <div className="form-success">
+                <div className="form-success-icon">✦</div>
+                <div className="form-success-msg">Message Sent!</div>
+                <p className="form-success-sub">Thanks — I'll get back to you soon.</p>
               </div>
             )}
           </div>
@@ -249,7 +191,6 @@ export function Contact() {
           <span>© {new Date().getFullYear()} Reno Febriyanto</span>
           <span>Built with React Router + GSAP + Three.js</span>
           <button
-            type="button"
             className="footer-back-top"
             onClick={() => {
               const nav = (window as unknown as Record<string, { goTo?: (i: number) => void }>).PageNav;

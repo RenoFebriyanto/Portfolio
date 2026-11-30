@@ -34,44 +34,33 @@ export function Projects() {
             <span className="section-kicker">02 — Projects</span>
             <h2 className="section-title-xl">Selected<br />Work.</h2>
           </div>
-          <p className="section-lead" aria-live="polite">
-            Showing <strong id="project-visible-count">{visibleProjects.length}</strong>{' '}
-            {visibleProjects.length === 1 ? 'project' : 'projects'}
-            {activeFilter !== 'all' ? ` in ${CATEGORIES.find(c => c.key === activeFilter)?.label}` : ''}.
+          <p className="section-lead">
+            Showing <span id="project-visible-count">{visibleProjects.length}</span> projects
           </p>
         </div>
 
         {/* Filter bar */}
-        <div className="projects-filter reveal" role="group" aria-label="Filter projects by category">
-          {CATEGORIES.map(cat => {
-            const count = cat.key === 'all'
-              ? PROJECTS.length
-              : PROJECTS.filter(p => p.category === cat.key).length;
-            if (cat.key !== 'all' && count === 0) return null;
-            return (
-              <button
-                key={cat.key}
-                type="button"
-                className={`filter-btn${activeFilter === cat.key ? ' active' : ''}`}
-                data-filter={cat.key}
-                aria-pressed={activeFilter === cat.key}
-                onClick={() => handleFilter(cat.key)}
-              >
-                <span>{cat.label}</span>
-                <span className="filter-count">{count}</span>
-              </button>
-            );
-          })}
+        <div className="projects-filter reveal">
+          {CATEGORIES.map(cat => (
+            <button
+              key={cat.key}
+              className={`filter-btn${activeFilter === cat.key ? ' active' : ''}`}
+              data-filter={cat.key}
+              onClick={() => handleFilter(cat.key)}
+            >
+              {cat.label}
+            </button>
+          ))}
         </div>
 
-        {/* Project grid */}
+        {/* Project grid — standard CSS grid, no horizontal scroll */}
         <div className="projects-grid" id="projects-grid">
           {visibleProjects.map((proj, index) => (
             <ProjectCard
               key={proj.id}
               project={proj}
               index={index}
-              isFiltered={activeFilter !== 'all'}
+              hidden={false}
             />
           ))}
         </div>
