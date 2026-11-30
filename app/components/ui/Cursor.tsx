@@ -7,9 +7,9 @@
 ================================================ */
 import { useEffect } from 'react';
 
-const LERP = 0.12;
-const INTERACTIVE = 'a, button, .filter-btn, .nav-cta, .nav-links a, .social-link, .footer-back-top, label, input, textarea, .tag';
-const CARDS = '.project-card, .skill-group, .stat-card, .about-doing-chip';
+const LERP = 0.16;
+const INTERACTIVE = 'a, button, .pill-btn, .vexo-nav-link, .vexo-nav-cta, .vexo-brand-link, .hero-reel-card, .filter-btn, .social-link, .footer-back-top, label, input, textarea';
+const CARDS = '.project-card, .skill-group, .about-card, .about-cap-pill';
 
 export default function Cursor() {
   useEffect(() => {

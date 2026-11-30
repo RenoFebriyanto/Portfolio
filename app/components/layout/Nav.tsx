@@ -47,14 +47,19 @@ export default function Nav() {
           ))}
         </div>
 
-        {/* Center chamfered notch */}
+        {/* Center brand logo */}
         <div className="vexo-nav-notch">
           <a
             href="/"
-            className="vexo-brand-wordmark"
+            className="vexo-brand-link"
+            aria-label="Home"
             onClick={e => { e.preventDefault(); navigateTo("hero"); }}
           >
-            RENO
+            <img
+              src="/Assets/icons/logo/favicon.svg"
+              alt="Reno Logo"
+              className="vexo-brand-logo"
+            />
           </a>
         </div>
 

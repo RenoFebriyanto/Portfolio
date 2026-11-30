@@ -7,11 +7,13 @@ import {
   useLocation,
 } from "react-router";
 import Nav from "~/components/layout/Nav";
+import Cursor from "~/components/ui/Cursor";
 
 /* ── Core styles ── */
 import "~/styles/variables.css";
 import "~/styles/base.css";
 import "~/styles/animations.css";
+import "~/styles/cursor.css";
 import "~/styles/nav.css";
 
 /* ── Section styles ── */
@@ -69,6 +71,7 @@ export default function App() {
 
   return (
     <>
+      <Cursor />
       {!isProjectPage && <Nav />}
       <Outlet />
     </>

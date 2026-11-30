@@ -53,34 +53,31 @@
   font-weight: 600;
 }
 
-/* Signature Center White Chamfered Notch */
+/* Center Brand Logo (no white baseline/notch) */
 .vexo-nav-notch {
   pointer-events: auto;
-  align-self: start;
-  height: 54px;
-  min-width: clamp(160px, 20vw, 260px);
-  padding: 0 44px;
-  background-color: #FFFFFF;
-  clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 8px 24px rgba(13, 14, 17, 0.06);
   transition: transform 0.2s var(--ease-smooth);
 }
 
 .vexo-nav-notch:hover {
-  transform: translateY(1px);
+  transform: scale(1.06);
 }
 
-.vexo-brand-wordmark {
-  font-family: var(--font-brand);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-  padding-left: 0.16em;
+.vexo-brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.vexo-brand-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+  filter: brightness(0);
 }
 
 .vexo-nav-actions {
@@ -162,10 +159,6 @@
 
   .vexo-nav-notch {
     justify-self: center;
-    padding: 0 32px;
-    min-width: 148px;
-    height: 48px;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 20px 100%);
   }
 
   .vexo-mobile-drawer {

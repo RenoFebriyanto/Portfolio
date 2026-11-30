@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap, useGSAP } from '~/utils/gsap';
 import { Hero3D } from '~/components/ui/Hero3D';
 
@@ -6,17 +6,31 @@ interface Props {
   scrollTo: (index: number) => void;
 }
 
+const ROLES = ['Game Developer', '3D Artist', 'Designer', '2D Artist', 'Programmer'];
+
 export function Hero({ scrollTo }: Props) {
   const heroRef = useRef<HTMLElement>(null);
+  const [roleIndex, setRoleIndex] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const interval = window.setInterval(() => {
+      setRoleIndex(index => (index + 1) % ROLES.length);
+    }, 2600);
+
+    return () => window.clearInterval(interval);
+  }, []);
 
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.hero-top-block .hero-heading',   { y: 60, opacity: 0, duration: 0.9 }, 0.1)
-      .from('.hero-top-block .hero-cta-row',   { y: 30, opacity: 0, duration: 0.7 }, 0.4)
-      .from('.hero-centerpiece',               { scale: 0.9, opacity: 0, duration: 1.1, ease: 'power2.out' }, 0.2)
-      .from('.hero-bottom-bar',                { y: 24, opacity: 0, duration: 0.7 }, 0.5);
+    tl.from('.hero-top-block .hero-heading',   { y: 48, opacity: 0, duration: 0.85 }, 0.1)
+      .from('.hero-top-block .hero-role',      { y: 20, opacity: 0, duration: 0.65 }, 0.25)
+      .from('.hero-top-block .hero-cta-row',   { y: 24, opacity: 0, duration: 0.65 }, 0.35)
+      .from('.hero-centerpiece',               { scale: 0.9, opacity: 0, duration: 1.0, ease: 'power2.out' }, 0.2)
+      .from('.hero-bottom-bar',                { y: 20, opacity: 0, duration: 0.65 }, 0.45);
   }, { scope: heroRef });
 
   return (
@@ -25,9 +39,14 @@ export function Hero({ scrollTo }: Props) {
 
         {/* Top content block */}
         <div className="hero-top-block">
-          
+          <h1 className="hero-heading">
+            I&apos;M RENO<br />
+            <span className="hero-heading-outline">FEBRIYANTO.</span>
+          </h1>
 
-          <img src="/Assets/icons/logo.png" alt="Logo" className="hero-logo" />
+          <p className="hero-role" aria-label={`I'm a ${ROLES[roleIndex]}`}>
+            I&apos;m a <span key={ROLES[roleIndex]} className="hero-role-word">{ROLES[roleIndex]}</span>
+          </p>
 
           <div className="hero-cta-row">
             <button
