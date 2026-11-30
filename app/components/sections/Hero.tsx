@@ -27,10 +27,7 @@ export function Hero({ scrollTo }: Props) {
         <div className="hero-top-block">
           
 
-          <h1 className="hero-heading">
-            I'M RENO<br />
-            <span className="hero-heading-outline">FEBRIYANTO.</span>
-          </h1>
+          <img src="/Assets/icons/logo.png" alt="Logo" className="hero-logo" />
 
           <div className="hero-cta-row">
             <button
