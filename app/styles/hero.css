@@ -2,29 +2,7 @@
    HERO — VEXO Studio Editorial Composition
    ================================================ */
 
-.hero-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
 
-.hero-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background-color: #3ECF6A;
-  flex-shrink: 0;
-  box-shadow: 0 0 6px #3ECF6A;
-}
 
 .hero {
   position: relative;

@@ -52,7 +52,7 @@ export function About() {
         <div className="section-header-row reveal">
           <div>
             <span className="section-kicker">01 — About</span>
-            <h2 className="section-title-xl">Reno<br />Febriyanto.</h2>
+            <h2 className="section-title-xl">About Me</h2>
           </div>
           <p className="section-lead">
             Game Tech creator & 3D artist building immersive real-time experiences

@@ -25,10 +25,7 @@ export function Hero({ scrollTo }: Props) {
 
         {/* Top content block */}
         <div className="hero-top-block">
-          <div className="hero-status-badge">
-            <span className="hero-status-dot" />
-            <span>Open for opportunities</span>
-          </div>
+          
 
           <h1 className="hero-heading">
             I'M RENO<br />
