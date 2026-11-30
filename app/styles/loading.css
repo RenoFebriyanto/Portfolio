@@ -1,0 +1,167 @@
+/* ================================================
+   LOADING SCREEN – SVG Draw → Fill Wipe → Fade Out
+   ================================================
+   Phase timeline:
+     0.0s  → 1.3s  : phase="draw"  — paths stroke-draw
+     1.3s  → 2.2s  : phase="fill"  — wipe reveals white solid logo
+     2.2s  → 3.0s  : phase="done"  — logo fully solid, overlay fades out
+     3.0s+          : phase="hidden" — component unmounts
+   ================================================ */
+
+/* ── Overlay ── */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  background-color: #0D0E11;   /* matches --ink-primary dark background */
+  transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Phase "done" triggers fade-out */
+.loader-overlay--done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── Logo wrapper ── */
+.loader-logo-wrap {
+  position: relative;
+  width: clamp(72px, 14vw, 112px);
+  height: clamp(72px, 14vw, 112px);
+}
+
+/* ── Both SVGs overlay exactly ── */
+.loader-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ══════════════════════════════════════════
+   PHASE 1 – STROKE DRAW (outline appears)
+   ══════════════════════════════════════════ */
+.loader-svg--stroke {
+  opacity: 1;
+  transition: opacity 0.35s ease 1.0s;  /* fade out when fill starts */
+}
+
+.loader-overlay--fill .loader-svg--stroke,
+.loader-overlay--done .loader-svg--stroke {
+  opacity: 0;
+}
+
+/* SVG path stroke-dasharray: set via JS-free approach using
+   a large dasharray value. The paths are ~65 units total.  */
+.loader-path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: none;
+}
+
+/* Trigger draw only in "draw" phase */
+.loader-overlay--draw .loader-path--1 {
+  animation: loaderDraw 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+}
+.loader-overlay--draw .loader-path--2 {
+  animation: loaderDraw 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.35s forwards;
+}
+
+/* Keep paths visible in later phases */
+.loader-overlay--fill  .loader-path,
+.loader-overlay--done  .loader-path {
+  stroke-dashoffset: 0;
+}
+
+@keyframes loaderDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ══════════════════════════════════════════
+   PHASE 2 – SOLID FILL SVG (always visible
+   but clipped by wipe rect until phase=fill)
+   ══════════════════════════════════════════ */
+.loader-svg--fill {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.loader-overlay--fill .loader-svg--fill,
+.loader-overlay--done .loader-svg--fill {
+  opacity: 1;
+}
+
+/* ══════════════════════════════════════════
+   PHASE 2 – WIPE OVERLAY (top → bottom)
+   A thin white bar that sweeps down over the
+   logo, revealing it as "filled white".
+   ══════════════════════════════════════════ */
+.loader-wipe {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.18) 0%,
+    rgba(255,255,255,0.0) 100%
+  );
+  transform: scaleY(0);
+  transform-origin: top center;
+  pointer-events: none;
+  transition: none;
+}
+
+/* Animate wipe when phase=fill */
+.loader-overlay--fill .loader-wipe {
+  animation: loaderWipe 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes loaderWipe {
+  0%   { transform: scaleY(0); opacity: 1; }
+  60%  { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* ══════════════════════════════════════════
+   PROGRESS DOTS (bottom, subtle)
+   ══════════════════════════════════════════ */
+.loader-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.loader-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.25);
+  animation: loaderDotPulse 1.4s ease-in-out infinite;
+}
+
+.loader-dot--1 { animation-delay: 0.0s; }
+.loader-dot--2 { animation-delay: 0.2s; }
+.loader-dot--3 { animation-delay: 0.4s; }
+
+/* Stop dots in later phases */
+.loader-overlay--done .loader-dots {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes loaderDotPulse {
+  0%, 100% { background-color: rgba(255,255,255,0.18); transform: scale(0.85); }
+  50%       { background-color: rgba(255,255,255,0.72); transform: scale(1.15); }
+}
+
+/* ── Reduced motion: instant hide ── */
+@media (prefers-reduced-motion: reduce) {
+  .loader-overlay {
+    display: none;
+  }
+}

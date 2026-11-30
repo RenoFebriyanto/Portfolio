@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Links,
   Meta,
@@ -8,12 +8,14 @@ import {
 } from "react-router";
 import Nav from "~/components/layout/Nav";
 import Cursor from "~/components/ui/Cursor";
+import { LoadingScreen } from "~/components/ui/LoadingScreen";
 
 /* ── Core styles ── */
 import "~/styles/variables.css";
 import "~/styles/base.css";
 import "~/styles/animations.css";
 import "~/styles/cursor.css";
+import "~/styles/loading.css";
 import "~/styles/nav.css";
 
 /* ── Section styles ── */
@@ -72,6 +74,7 @@ export default function App() {
 
   return (
     <>
+      {!isProjectPage && <LoadingScreen />}
       <Cursor />
       {!isProjectPage && <Nav />}
       <Outlet />
