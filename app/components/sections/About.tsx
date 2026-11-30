@@ -10,25 +10,19 @@ function resolveYearsActive() {
 const ABOUT = {
   name:  'Reno Febri',
   role:  'Game Tech & 3D Creator',
-  photo: 'Assets/images/Me1.jpeg',
-  bio: [
-    `I'm <strong>Reno Febri</strong> — a Game Tech creator and 3D artist based in Indonesia.
-     I work at the intersection of real-time rendering, game systems, and interactive web,
-     building things that are both technically solid and visually striking.`,
-    `My workflow spans from <strong>concept and 3D modeling in Blender</strong> to
-     <strong>game logic and visual effects programming</strong>, through to polished interactive
-     web experiences. I care deeply about craft — every project is an opportunity to
-     push the boundary between technology and art.`,
-  ],
-  chips: [
-    'Game Development', '3D Modeling & Art', 'Shader Graph',
-    'Interactive Web', '2D Art & UI Design', 'Visual Effects Graph',
+  photo: '/Assets/images/Me1.jpeg',
+  capabilities: [
+    { num: '01', title: 'Game Systems',     detail: 'Unity, C#, gameplay & AI' },
+    { num: '02', title: '3D & Lookdev',     detail: 'Blender modeling, Cycles & PBR' },
+    { num: '03', title: 'Shaders & VFX',    detail: 'VFX Graph, Shader Graph & GLSL' },
+    { num: '04', title: 'Interactive Web',  detail: 'Three.js, GSAP & UI/UX design' },
   ],
   meta: [
-    { label: 'Based in', value: 'Indonesia'      },
-    { label: 'Focus',    value: 'Game Tech / 3D' },
-    { label: 'Engine',   value: 'Unity'           },
-    { label: '3D Tool',  value: 'Blender'         },
+    { label: 'Based in',   value: 'Indonesia'            },
+    { label: 'Focus',      value: 'Game Tech / 3D'       },
+    { label: 'Engine',     value: 'Unity & Godot'        },
+    { label: '3D Suite',   value: 'Blender'              },
+    { label: 'Active',     value: 'Since 2023'           },
   ],
   stats: [
     { num: 'YEARS_ACTIVE',  accent: '+', label: 'Years Active' },
@@ -55,23 +49,37 @@ export function About() {
             <h2 className="section-title-xl">About Me</h2>
           </div>
           <p className="section-lead">
-            Game Tech creator & 3D artist building immersive real-time experiences
+            Game Tech creator &amp; 3D artist building immersive real-time experiences
             at the intersection of technology and art.
           </p>
         </div>
 
         <div className="about-grid">
-          {/* Left column: bio + chips + stats */}
+          {/* Left column: editorial bio + structured capabilities + stats */}
           <div className="about-left">
             <div className="about-bio-stack">
-              {ABOUT.bio.map((text, i) => (
-                <p key={i} className="about-bio reveal" dangerouslySetInnerHTML={{ __html: text }} />
-              ))}
+              <p className="about-bio reveal">
+                I&apos;m <strong>Reno Febri</strong> — a Game Tech creator and 3D artist based in Indonesia.
+                I work at the intersection of real-time rendering, game systems, and interactive web,
+                building things that are both technically solid and visually striking.
+              </p>
+              <p className="about-bio reveal">
+                My workflow spans from <strong>concept and 3D modeling in Blender</strong> to{' '}
+                <strong>game logic and visual effects programming</strong>, through to polished interactive
+                web experiences. I care deeply about craft — every project is an opportunity to
+                push the boundary between technology and art.
+              </p>
             </div>
 
-            <div className="about-capabilities reveal">
-              {ABOUT.chips.map(chip => (
-                <span key={chip} className="about-cap-pill">{chip}</span>
+            <div className="about-capabilities-grid reveal">
+              {ABOUT.capabilities.map(cap => (
+                <div key={cap.num} className="about-cap-item">
+                  <span className="about-cap-num">{cap.num}</span>
+                  <div className="about-cap-text">
+                    <span className="about-cap-title">{cap.title}</span>
+                    <span className="about-cap-detail">{cap.detail}</span>
+                  </div>
+                </div>
               ))}
             </div>
 
@@ -88,8 +96,8 @@ export function About() {
             </div>
           </div>
 
-          {/* Right card: photo + meta */}
-          <div className="about-card reveal">
+          {/* Right card: portrait + editorial index */}
+          <aside className="about-card reveal">
             <div className="about-photo-frame">
               <img
                 className="about-photo"
@@ -110,14 +118,8 @@ export function About() {
                   <span className="about-meta-val">{row.value}</span>
                 </div>
               ))}
-              <div className="about-meta-row">
-                <span className="about-meta-key">Status</span>
-                <span className="about-meta-val about-meta-available">
-                  <span className="about-status-dot" /> Open for work
-                </span>
-              </div>
             </div>
-          </div>
+          </aside>
         </div>
 
       </div>
