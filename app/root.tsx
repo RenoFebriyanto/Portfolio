@@ -20,6 +20,7 @@ import "~/styles/nav.css";
 import "~/styles/hero.css";
 import "~/styles/about.css";
 import "~/styles/projects.css";
+import "~/styles/certificates.css";
 import "~/styles/skills.css";
 import "~/styles/contact.css";
 

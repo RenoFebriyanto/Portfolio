@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Hero }     from '~/components/sections/Hero';
-import { About }    from '~/components/sections/About';
-import { Projects } from '~/components/sections/Projects';
-import { Skills }   from '~/components/sections/Skills';
-import { Contact }  from '~/components/sections/Contact';
+import { Hero }         from '~/components/sections/Hero';
+import { About }        from '~/components/sections/About';
+import { Projects }     from '~/components/sections/Projects';
+import { Certificates } from '~/components/sections/Certificates';
+import { Skills }       from '~/components/sections/Skills';
+import { Contact }      from '~/components/sections/Contact';
 import { useSectionAnimations } from '~/hooks/useSectionAnimations';
 
 const SECTIONS = [
-  { id: 'hero',     label: 'Home'    },
-  { id: 'about',    label: 'About'   },
-  { id: 'projects', label: 'Work'    },
-  { id: 'skills',   label: 'Skills'  },
-  { id: 'contact',  label: 'Contact' },
+  { id: 'hero',         label: 'Home'         },
+  { id: 'about',        label: 'About'        },
+  { id: 'projects',     label: 'Work'         },
+  { id: 'certificates', label: 'Certificates' },
+  { id: 'skills',       label: 'Skills'       },
+  { id: 'contact',      label: 'Contact'      },
 ];
 
 export default function Index() {
@@ -86,6 +88,7 @@ export default function Index() {
       <Hero scrollTo={goTo} />
       <About />
       <Projects />
+      <Certificates />
       <Skills />
       <Contact />
     </main>

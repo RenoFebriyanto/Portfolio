@@ -58,7 +58,7 @@ export function Contact() {
 
         <div className="section-header-row reveal">
           <div>
-            <span className="section-kicker">04 — Contact</span>
+            <span className="section-kicker">05 — Contact</span>
             <h2 className="section-title-xl">Get In<br />Touch.</h2>
           </div>
           <p className="section-lead">

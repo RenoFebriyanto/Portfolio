@@ -47,7 +47,7 @@ export function Skills() {
 
         <div className="section-header-row reveal">
           <div>
-            <span className="section-kicker">03 — Skills</span>
+            <span className="section-kicker">04 — Skills</span>
             <h2 className="section-title-xl">Tech &<br />Tools.</h2>
           </div>
           <p className="section-lead">

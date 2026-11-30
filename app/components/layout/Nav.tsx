@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 
 const NAV_LEFT = [
-  { label: "About",    id: "about"    },
-  { label: "Projects", id: "projects" },
-  { label: "Skills",   id: "skills"   },
+  { label: "About",        id: "about"        },
+  { label: "Projects",     id: "projects"     },
+  { label: "Certificates", id: "certificates" },
+  { label: "Skills",       id: "skills"       },
 ];
 
-const SECTION_IDS = ["hero", "about", "projects", "skills", "contact"];
+const SECTION_IDS = ["hero", "about", "projects", "certificates", "skills", "contact"];
 
 export default function Nav() {
   const [scrolled,   setScrolled]   = useState(false);
