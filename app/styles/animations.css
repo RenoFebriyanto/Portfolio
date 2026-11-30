@@ -66,6 +66,19 @@
   50%       { opacity: 0.3; }
 }
 
+/* ── Spatial 3D perspective for weightless card grids ── */
+.projects-grid,
+.skills-grid,
+.about-grid {
+  perspective: 1100px;
+}
+
+.project-card,
+.skill-group,
+.about-card {
+  transform-style: preserve-3d;
+}
+
 /* ── Generic .reveal base state ── */
 .reveal {
   opacity: 0;
