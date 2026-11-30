@@ -74,7 +74,7 @@
 }
 
 /* ══════════════════════════════════════════
-   PHASE 2+3 – SOLID FILL SVG (mask wipe, no box)
+   PHASE 2+3 – SOLID FILL SVG (smooth clip-path wipe)
    ══════════════════════════════════════════ */
 .loader-svg-fill {
   position: absolute;
@@ -82,38 +82,27 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 0%, transparent 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 0%, transparent 0%, transparent 100%);
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path, opacity;
   pointer-events: none;
 }
 
 .loader-overlay--fill .loader-svg-fill {
   opacity: 1;
-  animation: loaderWipeFill 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: loaderWipeFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .loader-overlay--done .loader-svg-fill {
   opacity: 1;
-  -webkit-mask-image: none;
-  mask-image: none;
+  clip-path: inset(0 0 0% 0);
 }
 
 @keyframes loaderWipeFill {
   0% {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 5%);
-    mask-image: linear-gradient(to bottom, #000 0%, transparent 5%);
-  }
-  30% {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 40%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 40%);
-  }
-  60% {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 72%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 72%);
+    clip-path: inset(0 0 100% 0);
   }
   100% {
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 100%);
+    clip-path: inset(0 0 0% 0);
   }
 }
 
