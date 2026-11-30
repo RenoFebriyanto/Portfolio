@@ -6,17 +6,13 @@ import {
   Scripts,
   useLocation,
 } from "react-router";
-import Nav    from "~/components/layout/Nav";
-import Cursor from "~/components/ui/Cursor";
+import Nav from "~/components/layout/Nav";
 
-/* ── Core styles — URUTAN PENTING ── */
+/* ── Core styles ── */
 import "~/styles/variables.css";
 import "~/styles/base.css";
 import "~/styles/animations.css";
-import "~/styles/snap.css";
 import "~/styles/nav.css";
-import "~/styles/cursor.css";
-import "~/styles/motion.css";
 
 /* ── Section styles ── */
 import "~/styles/hero.css";
@@ -27,7 +23,6 @@ import "~/styles/contact.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
-  // Home uses native document scrolling; project details keep their own layout.
   const isProjectPage = location.pathname.startsWith("/projects/");
 
   return (
@@ -35,12 +30,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>RenoFebri — Game Tech & 3D Creator</title>
+        <title>RENO — Game Tech &amp; 3D Creator</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@300;400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
           rel="stylesheet"
         />
 
@@ -74,10 +69,6 @@ export default function App() {
 
   return (
     <>
-      <Cursor />
-      {/* Nav global hanya untuk home page.
-          Project detail page (ForbiddenSpace, dll) sudah punya nav sendiri (.fs-nav),
-          jadi tidak perlu Nav global yang akan numpuk di atasnya. */}
       {!isProjectPage && <Nav />}
       <Outlet />
     </>

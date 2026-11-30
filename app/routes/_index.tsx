@@ -4,20 +4,19 @@ import { About }    from '~/components/sections/About';
 import { Projects } from '~/components/sections/Projects';
 import { Skills }   from '~/components/sections/Skills';
 import { Contact }  from '~/components/sections/Contact';
-import { DotNav }   from '~/components/ui/DotNav';
 import { useSectionAnimations } from '~/hooks/useSectionAnimations';
 
 const SECTIONS = [
-  { id: 'hero', label: 'Home' },
-  { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Work' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'hero',     label: 'Home'    },
+  { id: 'about',    label: 'About'   },
+  { id: 'projects', label: 'Work'    },
+  { id: 'skills',   label: 'Skills'  },
+  { id: 'contact',  label: 'Contact' },
 ];
 
 export default function Index() {
   const [currentIdx, setCurrentIdx] = useState(0);
-  const currentIdxRef = useRef(0);
+  const currentIdxRef  = useRef(0);
   const previousScrollY = useRef(0);
 
   useSectionAnimations();
@@ -25,7 +24,6 @@ export default function Index() {
   const goTo = useCallback((index: number, _direction?: 'next' | 'prev') => {
     const section = SECTIONS[index];
     if (!section) return;
-
     document.getElementById(section.id)?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
       block: 'start',
@@ -47,18 +45,14 @@ export default function Index() {
 
       if (index === currentIdxRef.current) return;
 
-      const previous = SECTIONS[currentIdxRef.current];
-      const current = SECTIONS[index];
+      const previous  = SECTIONS[currentIdxRef.current];
+      const current   = SECTIONS[index];
       const direction = window.scrollY >= previousScrollY.current ? 'next' : 'prev';
       previousScrollY.current = window.scrollY;
-      window.dispatchEvent(new CustomEvent('sectionleave', {
-        detail: { id: previous.id, direction },
-      }));
+      window.dispatchEvent(new CustomEvent('sectionleave', { detail: { id: previous.id, direction } }));
       currentIdxRef.current = index;
       setCurrentIdx(index);
-      window.dispatchEvent(new CustomEvent('sectionenter', {
-        detail: { id: current.id, direction },
-      }));
+      window.dispatchEvent(new CustomEvent('sectionenter', { detail: { id: current.id, direction } }));
     };
 
     const onScroll = () => {
@@ -81,32 +75,19 @@ export default function Index() {
   useEffect(() => {
     (window as unknown as Record<string, unknown>).PageNav = {
       goTo,
-      next: () => goTo(currentIdx + 1, 'next'),
-      prev: () => goTo(currentIdx - 1, 'prev'),
+      next:     () => goTo(currentIdx + 1, 'next'),
+      prev:     () => goTo(currentIdx - 1, 'prev'),
       getIndex: () => currentIdx,
     };
   }, [currentIdx, goTo]);
 
   return (
-    <>
-      {/* Background layers */}
-      <div className="bg-grid" aria-hidden />
-      <div className="bg-glow-top" aria-hidden />
-
-      <main id="portfolio-content">
-        <Hero scrollTo={goTo} />
-        <About />
-        <Projects />
-        <Skills />
-        <Contact />
-      </main>
-
-      {/* Dot navigation kanan layar */}
-      <DotNav
-        sections={SECTIONS}
-        currentIdx={currentIdx}
-        onNavigate={goTo}
-      />
-    </>
+    <main id="portfolio-content">
+      <Hero scrollTo={goTo} />
+      <About />
+      <Projects />
+      <Skills />
+      <Contact />
+    </main>
   );
 }

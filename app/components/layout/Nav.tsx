@@ -1,16 +1,18 @@
 import { useState, useEffect } from "react";
 
-const NAV_SECTIONS = [
+const NAV_LEFT = [
   { label: "About",    id: "about"    },
   { label: "Projects", id: "projects" },
   { label: "Skills",   id: "skills"   },
 ];
 
-export default function Nav() {
-  const [scrolled, setScrolled]     = useState(false);
-  const [currentId, setCurrentId]   = useState("hero");
+const SECTION_IDS = ["hero", "about", "projects", "skills", "contact"];
 
-  // The home page updates these events as the native scroll crosses sections.
+export default function Nav() {
+  const [scrolled,   setScrolled]   = useState(false);
+  const [currentId,  setCurrentId]  = useState("hero");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   useEffect(() => {
     const onEnter = (e: Event) => {
       const id = (e as CustomEvent).detail?.id as string;
@@ -21,57 +23,81 @@ export default function Nav() {
     return () => window.removeEventListener("sectionenter", onEnter);
   }, []);
 
-  const SECTION_IDS = ["hero", "about", "projects", "skills", "contact"];
-
   const navigateTo = (id: string) => {
-  const nav = (window as unknown as Record<string, { goTo?: (i: number) => void }>).PageNav;
-  const idx = SECTION_IDS.indexOf(id);
-  if (nav?.goTo && idx !== -1) nav.goTo(idx);
-};
+    const nav = (window as unknown as Record<string, { goTo?: (i: number) => void }>).PageNav;
+    const idx = SECTION_IDS.indexOf(id);
+    if (nav?.goTo && idx !== -1) nav.goTo(idx);
+    setDrawerOpen(false);
+  };
 
   return (
-    <nav className={`nav${scrolled ? " scrolled" : ""}`} id="nav">
-      {/* Logo */}
-      <a href="/" className="nav-logo" onClick={e => { e.preventDefault(); navigateTo("hero"); }}>
-        <img
-          src="/icon-512.png"
-          alt="Reno Febri"
-          className="nav-logo-img"
-          onError={e => {
-            // Fallback to text logo if image missing
-            const img = e.target as HTMLImageElement;
-            img.style.display = "none";
-            img.parentElement!.innerHTML += `
-              <span class="nav-logo-dot"></span>
-              <span style="font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:0.02em">RF</span>
-            `;
-          }}
-        />
-      </a>
-
-      {/* Links */}
-      <ul className="nav-links">
-        {NAV_SECTIONS.map(sec => (
-          <li key={sec.id}>
+    <>
+      <nav className={`vexo-nav${scrolled ? " scrolled" : ""}`} id="nav">
+        {/* Left links */}
+        <div className="vexo-nav-left">
+          {NAV_LEFT.map(sec => (
             <a
+              key={sec.id}
               href={`#${sec.id}`}
+              className={`vexo-nav-link${currentId === sec.id ? " active" : ""}`}
               onClick={e => { e.preventDefault(); navigateTo(sec.id); }}
-              style={currentId === sec.id ? { color: "var(--text-primary, #F0F0FA)" } : undefined}
             >
               {sec.label}
             </a>
-          </li>
-        ))}
-        <li>
+          ))}
+        </div>
+
+        {/* Center chamfered notch */}
+        <div className="vexo-nav-notch">
           <a
-            href="#contact"
-            className="nav-cta"
-            onClick={e => { e.preventDefault(); navigateTo("contact"); }}
+            href="/"
+            className="vexo-brand-wordmark"
+            onClick={e => { e.preventDefault(); navigateTo("hero"); }}
           >
-            Contact
+            RENO
           </a>
-        </li>
-      </ul>
-    </nav>
+        </div>
+
+        {/* Right actions */}
+        <div className="vexo-nav-right">
+          <div className="vexo-nav-actions">
+            <a
+              href="#contact"
+              className="vexo-nav-cta pill-btn pill-btn--dark"
+              onClick={e => { e.preventDefault(); navigateTo("contact"); }}
+            >
+              Contact
+            </a>
+          </div>
+
+          {/* Mobile hamburger */}
+          <button
+            className={`vexo-mobile-toggle${drawerOpen ? " open" : ""}`}
+            aria-label="Toggle menu"
+            onClick={() => setDrawerOpen(o => !o)}
+          >
+            <span /><span /><span />
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile drawer overlay */}
+      {drawerOpen && (
+        <div className="vexo-mobile-drawer" role="dialog" aria-modal="true">
+          <div className="vexo-mobile-drawer-links">
+            {[...NAV_LEFT, { label: "Contact", id: "contact" }].map(sec => (
+              <a
+                key={sec.id}
+                href={`#${sec.id}`}
+                className={`vexo-mobile-drawer-link${currentId === sec.id ? " active" : ""}`}
+                onClick={e => { e.preventDefault(); navigateTo(sec.id); }}
+              >
+                {sec.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

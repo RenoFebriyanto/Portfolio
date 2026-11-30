@@ -8,11 +8,9 @@ function resolveYearsActive() {
 }
 
 const ABOUT = {
-  name:      'Reno Febri',
-  role:      'Game Tech & 3D Creator',
-  cornerTag: 'Reno Febri',
-  photo:     'Assets/images/Me1.jpeg',
-  headingHTML: `Crafting<br/><span class="accent">Worlds</span> &amp;<br/><span class="dim">Experiences.</span>`,
+  name:  'Reno Febri',
+  role:  'Game Tech & 3D Creator',
+  photo: 'Assets/images/Me1.jpeg',
   bio: [
     `I'm <strong>Reno Febri</strong> — a Game Tech creator and 3D artist based in Indonesia.
      I work at the intersection of real-time rendering, game systems, and interactive web,
@@ -38,8 +36,6 @@ const ABOUT = {
     { num: '5',             accent: '+', label: 'Game Builds'  },
     { num: '∞',             accent: '',  label: 'Ideas Left'   },
   ],
-  statusText: 'Open for work',
-  statusTag:  'Available',
 };
 
 function resolveStatNum(num: string): string {
@@ -53,57 +49,36 @@ export function About() {
     <section className="about" id="about">
       <div className="container">
 
-        <div className="section-label reveal">
-          <span className="section-label-num">01</span>
-          <span className="section-label-line"></span>
-          <span className="section-label-text">About</span>
+        <div className="section-header-row reveal">
+          <div>
+            <span className="section-kicker">01 — About</span>
+            <h2 className="section-title-xl">Reno<br />Febriyanto.</h2>
+          </div>
+          <p className="section-lead">
+            Game Tech creator & 3D artist building immersive real-time experiences
+            at the intersection of technology and art.
+          </p>
         </div>
 
         <div className="about-grid">
+          {/* Left column: bio + chips + stats */}
           <div className="about-left">
-            <h2 className="about-heading reveal" dangerouslySetInnerHTML={{ __html: ABOUT.headingHTML }} />
-            <div className="about-bio-container">
+            <div className="about-bio-stack">
               {ABOUT.bio.map((text, i) => (
                 <p key={i} className="about-bio reveal" dangerouslySetInnerHTML={{ __html: text }} />
               ))}
             </div>
-            <div className="about-doing reveal">
+
+            <div className="about-capabilities reveal">
               {ABOUT.chips.map(chip => (
-                <div key={chip} className="about-doing-chip">
-                  <span className="about-doing-chip-dot"></span>
-                  {chip}
-                </div>
+                <span key={chip} className="about-cap-pill">{chip}</span>
               ))}
             </div>
-          </div>
 
-          <div className="about-panel">
-            <div className="about-identity reveal">
-              <div className="about-identity-avatar" id="avatar-wrap">
-                <img src={ABOUT.photo} alt={ABOUT.name} className="avatar-photo"
-                     draggable={false}
-                     onError={e => { (e.target as HTMLImageElement).style.opacity = '0.2'; }} />
-                <div className="avatar-scanline" aria-hidden="true"></div>
-                <span className="avatar-corner-tag">{ABOUT.cornerTag}</span>
-              </div>
-              <div className="about-identity-body">
-                <div className="about-identity-name">{ABOUT.name}</div>
-                <div className="about-identity-role">{ABOUT.role}</div>
-                <div className="about-identity-meta">
-                  {ABOUT.meta.map(row => (
-                    <div key={row.label} className="about-identity-meta-row">
-                      <span className="about-identity-meta-label">{row.label}</span>
-                      <span className="about-identity-meta-val">{row.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="about-stats">
+            <div className="about-stats-row reveal">
               {ABOUT.stats.map(s => (
-                <div key={s.label} className="stat-card reveal">
-                  <div className="stat-num" data-raw={s.num}>
+                <div key={s.label} className="stat-block">
+                  <div className="stat-num">
                     {resolveStatNum(s.num)}
                     {s.accent && <span className="stat-accent">{s.accent}</span>}
                   </div>
@@ -111,16 +86,40 @@ export function About() {
                 </div>
               ))}
             </div>
+          </div>
 
-            <div className="about-status reveal">
-              <div className="about-status-left">
-                <span className="about-status-dot"></span>
-                <span className="about-status-text">{ABOUT.statusText}</span>
+          {/* Right card: photo + meta */}
+          <div className="about-card reveal">
+            <div className="about-photo-frame">
+              <img
+                className="about-photo"
+                src={ABOUT.photo}
+                alt={ABOUT.name}
+                draggable={false}
+                onError={e => { (e.target as HTMLImageElement).style.opacity = '0.2'; }}
+              />
+            </div>
+            <div className="about-meta-list">
+              <div className="about-meta-row about-meta-name-row">
+                <span className="about-meta-name">{ABOUT.name}</span>
+                <span className="about-meta-role">{ABOUT.role}</span>
               </div>
-              <span className="about-status-tag">{ABOUT.statusTag}</span>
+              {ABOUT.meta.map(row => (
+                <div key={row.label} className="about-meta-row">
+                  <span className="about-meta-key">{row.label}</span>
+                  <span className="about-meta-val">{row.value}</span>
+                </div>
+              ))}
+              <div className="about-meta-row">
+                <span className="about-meta-key">Status</span>
+                <span className="about-meta-val about-meta-available">
+                  <span className="about-status-dot" /> Open for work
+                </span>
+              </div>
             </div>
           </div>
         </div>
+
       </div>
     </section>
   );

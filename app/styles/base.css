@@ -1,166 +1,157 @@
 /* ================================================
-   BASE — Reset, Body, Scrollbar, BG Effects
-   Port dari vanilla portfolio/styles/base.css
-================================================ */
+   BASE — Reset, Typography, Editorial Helpers
+   ================================================ */
 
 *,
 *::before,
 *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 html {
-    scroll-behavior: smooth;
-    height: 100%;
-}
-
-* {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-*::-webkit-scrollbar {
-    display: none;
+  scroll-behavior: smooth;
+  height: 100%;
 }
 
 body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    font-family: var(--font-body);
-    font-size: 16px;
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  background-color: var(--bg-primary);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Home page uses native document scrolling; project detail has its own layout. */
 body.route-home {
-    height: auto;
-    min-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
-/* Project detail page (/projects/:slug) — scroll halaman normal */
 body.route-project {
-    height: auto;
-    min-height: 100%;
-    overflow-x: hidden;
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  background-color: #06070a;
+  color: #f0f0fa;
 }
 
-/* Override html height constraint untuk project pages agar konten bisa scroll */
 html:has(body.route-project) {
   height: auto;
   overflow-y: auto;
 }
 
 a {
-    color: inherit;
-    text-decoration: none;
+  color: inherit;
+  text-decoration: none;
 }
 
-img, svg {
-    display: block;
+img,
+svg {
+  display: block;
 }
 
 button {
-    background: none;
-    border: none;
-    font-family: inherit;
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
 }
 
-ul, ol {
-    list-style: none;
+ul,
+ol {
+  list-style: none;
 }
 
-
-
-/* ================================================
-   SNAP PROGRESS INDICATOR (dot nav)
-================================================ */
-.snap-dots {
-    position: fixed;
-    right: 24px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 200;
-    pointer-events: none;
-}
-
-.snap-dot {
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--text-muted);
-    transition:
-        background   0.35s var(--ease-smooth),
-        height       0.35s var(--ease-smooth),
-        border-radius 0.35s var(--ease-smooth);
-    pointer-events: auto;
-    cursor: pointer;
-}
-
-.snap-dot.active {
-    background: var(--accent-primary);
-    height: 20px;
-    border-radius: 2px;
-    box-shadow: 0 0 8px rgba(255, 107, 53, 0.5);
-}
-
-.snap-dot:hover:not(.active) {
-    background: var(--text-secondary);
-}
-
-@media (max-width: 768px) {
-    .snap-dots { display: none; }
-}
-
-/* --- Background: Grid --- */
-.bg-grid {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image:
-        linear-gradient(var(--border-subtle) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
-    background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.6) 0%, transparent 70%);
-}
-
-/* --- Background: Top Glow --- */
-.bg-glow-top {
-    position: fixed;
-    top: -220px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 900px;
-    height: 700px;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(255, 107, 53, 0.05) 0%, transparent 65%);
-    pointer-events: none;
-    z-index: 0;
-}
-
-/* --- Layout Container --- */
 .container {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 0 var(--space-xl);
-    position: relative;
-    z-index: 1;
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 48px);
 }
 
-/* --- Responsive: Mobile base --- */
-@media (max-width: 768px) {
-    :root {
-        --space-xl: 24px;
-        --space-2xl: 48px;
-        --space-3xl: 64px;
-    }
+.section-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 40px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.section-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.section-title-xl {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 54px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.section-lead {
+  max-width: 420px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+/* Shared Pill Buttons (VEXO Style) */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform 0.2s var(--ease-smooth), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pill-btn:active {
+  transform: scale(0.98);
+}
+
+.pill-btn--dark {
+  background-color: var(--ink-primary);
+  color: #FFFFFF;
+}
+
+.pill-btn--dark:hover {
+  background-color: #24272E;
+  transform: translateY(-1px);
+}
+
+.pill-btn--light {
+  background-color: #FFFFFF;
+  color: var(--ink-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.pill-btn--light:hover {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-dim);
+  transform: translateY(-1px);
 }

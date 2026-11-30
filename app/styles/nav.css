@@ -1,126 +1,201 @@
 /* ================================================
-   NAVIGATION — port dari vanilla styles/nav.css
-================================================ */
+   NAV — VEXO Top Bar with Center Chamfered Notch
+   ================================================ */
 
-.nav {
+.vexo-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  z-index: var(--z-nav);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 clamp(18px, 3.5vw, 44px);
+  pointer-events: none;
+  transition: background-color 0.28s ease, backdrop-filter 0.28s ease;
+}
+
+.vexo-nav.scrolled {
+  background: rgba(220, 229, 234, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.vexo-nav-left,
+.vexo-nav-right {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 30px);
+  pointer-events: auto;
+}
+
+.vexo-nav-right {
+  justify-content: flex-end;
+}
+
+.vexo-nav-link {
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.vexo-nav-link:hover,
+.vexo-nav-link.active {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+/* Signature Center White Chamfered Notch */
+.vexo-nav-notch {
+  pointer-events: auto;
+  align-self: start;
+  height: 54px;
+  min-width: clamp(160px, 20vw, 260px);
+  padding: 0 44px;
+  background-color: #FFFFFF;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 26px 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(13, 14, 17, 0.06);
+  transition: transform 0.2s var(--ease-smooth);
+}
+
+.vexo-nav-notch:hover {
+  transform: translateY(1px);
+}
+
+.vexo-brand-wordmark {
+  font-family: var(--font-brand);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  padding-left: 0.16em;
+}
+
+.vexo-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vexo-nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background-color: var(--ink-primary);
+  color: #FFFFFF;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.vexo-nav-cta:hover {
+  background-color: #24272E;
+  transform: translateY(-1px);
+}
+
+.vexo-nav-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background-color: var(--ink-primary);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.vexo-nav-circle:hover {
+  background-color: #24272E;
+  transform: translateY(-1px);
+}
+
+.vexo-mobile-toggle {
+  display: none;
+  pointer-events: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background-color: var(--ink-primary);
+  color: #FFFFFF;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.vexo-mobile-drawer {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .vexo-nav-left,
+  .vexo-nav-right .vexo-nav-link {
+    display: none;
+  }
+
+  .vexo-nav {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .vexo-mobile-toggle {
+    display: inline-flex;
+  }
+
+  .vexo-nav-notch {
+    justify-self: center;
+    padding: 0 32px;
+    min-width: 148px;
+    height: 48px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 20px 100%);
+  }
+
+  .vexo-mobile-drawer {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: var(--nav-height);
-    z-index: var(--z-nav, 100);
+    top: var(--nav-height);
+    left: 16px;
+    right: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 16px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 var(--space-xl);
-    border-bottom: 1px solid transparent;
-    transition:
-        border-color 0.3s ease,
-        background-color 0.3s ease,
-        backdrop-filter 0.3s ease;
-}
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 20px 40px rgba(13, 14, 17, 0.12);
+    z-index: 99;
+  }
 
-.nav.scrolled {
-    background-color: rgba(4, 4, 10, 0.88);
-    backdrop-filter: blur(20px) saturate(1.2);
-    -webkit-backdrop-filter: blur(20px) saturate(1.2);
-    border-bottom-color: var(--border-subtle);
-}
-
-/* Logo */
-.nav-logo {
+  .vexo-mobile-drawer a {
+    padding: 12px 14px;
+    border-radius: 12px;
     font-family: var(--font-display);
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--text-primary);
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    transition: opacity 0.2s ease;
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-decoration: none;
-}
-
-.nav-logo:hover { opacity: 0.75; }
-
-.nav-logo-img {
-    height: 32px;
-    width: auto;
-    display: block;
-}
-
-.nav-logo-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent-primary);
-    box-shadow: 0 0 8px var(--accent-primary);
-    flex-shrink: 0;
-    animation: pulse-dot 3s ease-in-out infinite;
-}
-
-/* Links */
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: var(--space-xl);
-    list-style: none;
-}
-
-.nav-links a,
-.nav-links button {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 400;
+    font-size: 13px;
+    font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--text-secondary);
-    transition: color 0.2s ease;
-    position: relative;
-    background: none;
-    border: none;
-    text-decoration: none;
-}
+    color: var(--ink-primary);
+  }
 
-.nav-links a::after,
-.nav-links button::after {
-    content: '';
-    position: absolute;
-    bottom: -3px;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background: var(--accent-primary);
-    transition: width 0.25s var(--ease-smooth);
-}
-
-.nav-links a:hover,
-.nav-links button:hover { color: var(--text-primary); }
-.nav-links a:hover::after,
-.nav-links button:hover::after { width: 100%; }
-
-.nav-cta {
-    font-family: var(--font-mono) !important;
-    font-size: 12px !important;
-    letter-spacing: 0.06em !important;
-    text-transform: uppercase !important;
-    color: var(--accent-primary) !important;
-    border: 1px solid var(--border-accent) !important;
-    padding: 8px 20px;
-    border-radius: 4px;
-    transition: background-color 0.2s ease !important;
-    background: none;
-}
-
-.nav-cta::after { display: none !important; }
-.nav-cta:hover {
-    background-color: var(--accent-glow) !important;
-    color: var(--accent-primary) !important;
-}
-
-@media (max-width: 768px) {
-    .nav-links { display: none; }
+  .vexo-mobile-drawer a:hover {
+    background: var(--bg-elevated);
+  }
 }

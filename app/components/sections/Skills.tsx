@@ -41,26 +41,16 @@ const SKILLS_DATA = [
 const LEARNING = ['Unreal Engine 5', 'Visual Effects', '3D Animation'];
 
 export function Skills() {
-
   return (
     <section className="skills" id="skills">
       <div className="container">
 
-        <div className="section-divider reveal" />
-
-        <div className="section-label reveal">
-          <span className="section-label-num">03</span>
-          <span className="section-label-line" />
-          <span className="section-label-text">Skills</span>
-        </div>
-
-        <div className="skills-header">
+        <div className="section-header-row reveal">
           <div>
-            <h2 className="skills-heading reveal reveal-delay-1">
-              Tech &amp;<br /><span className="accent">Tools.</span>
-            </h2>
+            <span className="section-kicker">03 — Skills</span>
+            <h2 className="section-title-xl">Tech &<br />Tools.</h2>
           </div>
-          <p className="skills-sub reveal reveal-delay-2">
+          <p className="section-lead">
             The tools and technologies I work with — from game engines and 3D software
             to shaders and interactive web.
           </p>
@@ -71,38 +61,30 @@ export function Skills() {
           {SKILLS_DATA.map((group, i) => (
             <div
               key={group.key}
-              className={`skill-group ${group.key} reveal reveal-delay-${Math.min(i + 1, 4)}`}
+              className={`skill-group reveal reveal-delay-${Math.min(i + 1, 4)}`}
             >
-              <div className="skill-group-icon">
-                <img
-                  src={group.icon}
-                  alt={group.title}
-                  className="skill-group-icon-img"
-                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                />
+              <div className="skill-group-head">
+                <div className="skill-group-brand">
+                  <div className="skill-group-icon">
+                    <img
+                      src={group.icon}
+                      alt={group.title}
+                      className="skill-group-icon-img"
+                      onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                    />
+                  </div>
+                  <span className="skill-group-title">{group.title}</span>
+                </div>
+                <span className="skill-group-count">{group.skills.length} skills</span>
               </div>
-              <div className="skill-group-title">{group.title}</div>
-              <div className="skill-group-count">{group.skills.length} skills</div>
 
-              <div className="skill-list">
+              <div className="skill-rows">
                 {group.skills.map(skill => (
-                  <div key={skill.name} className="skill-item">
-                    <div className="skill-item-top">
-                      <span className="skill-name">{skill.name}</span>
-                      <span className="skill-level-label">{skill.label}</span>
-                    </div>
-                    <div className="skill-bar-track">
-                      {/*
-                        KEY FIX: Set --skill-level on the FILL element itself.
-                        CSS rule in skills.css:
-                          .skill-group.visible .skill-bar-fill { width: var(--skill-level); }
-                        So the var must live on the fill element or an ancestor.
-                      */}
-                      <div
-                        className="skill-bar-fill"
-                        style={{ '--skill-level': `${skill.level}%` } as React.CSSProperties}
-                      />
-                    </div>
+                  <div key={skill.name} className="skill-row">
+                    <span className="skill-name">{skill.name}</span>
+                    <span className={`skill-tier${skill.level >= 75 ? ' skill-tier--advanced' : ''}`}>
+                      {skill.label}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -110,16 +92,12 @@ export function Skills() {
           ))}
         </div>
 
-        {/* Currently Learning strip */}
-        <div className="skills-learning reveal reveal-delay-3">
-          <div className="skills-learning-label">
-            <span className="skills-learning-dot" />
-            <span className="skills-learning-title">Currently Learning</span>
-          </div>
-          <div className="skills-learning-divider" />
-          <div className="skills-learning-items">
+        {/* Currently Exploring */}
+        <div className="skills-exploring reveal">
+          <span className="skills-exploring-label">Currently Exploring</span>
+          <div className="skills-exploring-pills">
             {LEARNING.map(item => (
-              <span key={item} className="skills-learning-chip">{item}</span>
+              <span key={item} className="skills-exploring-pill">{item}</span>
             ))}
           </div>
         </div>
