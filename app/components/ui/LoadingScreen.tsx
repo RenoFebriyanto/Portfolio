@@ -51,54 +51,58 @@ export function LoadingScreen() {
         {/* ── SVG: outline stroke paths (Phase 1) ── */}
         <svg
           className="loader-svg loader-svg--stroke"
-          viewBox="11 9.82759 27 28.17"
+          viewBox="10.5 9.3 28 29.2"
           xmlns="http://www.w3.org/2000/svg"
+          overflow="hidden"
           aria-hidden="true"
         >
-          {/* I-bar left column */}
-          <path
-            className="loader-path loader-path--1"
-            d="M11 10V24 38H22V24 10H11"
-            fill="none"
-            stroke="rgba(255,255,255,0.9)"
-            strokeWidth="0.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* R stem + bowl */}
-          <path
-            className="loader-path loader-path--2"
-            d="M25 10V24 38H38c0-6-1-9-6-11 9-3 8-19-7-17"
-            fill="none"
-            stroke="rgba(255,255,255,0.9)"
-            strokeWidth="0.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <defs>
+            <clipPath id="loader-stroke-clip">
+              <rect x="10.5" y="9.3" width="28" height="29.2" />
+            </clipPath>
+          </defs>
+          <g clipPath="url(#loader-stroke-clip)">
+            {/* I-bar left column */}
+            <path
+              className="loader-path loader-path--1"
+              d="M11 10V24 38H22V24 10H11Z"
+              fill="none"
+              stroke="rgba(255,255,255,0.9)"
+              strokeWidth="0.45"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* R stem + bowl */}
+            <path
+              className="loader-path loader-path--2"
+              d="M25 10V24 38H38c0-6-1-9-6-11 9-3 8-19-7-17Z"
+              fill="none"
+              stroke="rgba(255,255,255,0.9)"
+              strokeWidth="0.45"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
         </svg>
 
         {/* ── SVG: solid fill logo (Phase 2+3) ── */}
         <svg
           className="loader-svg loader-svg--fill"
-          viewBox="11 9.82759 27 28.17"
+          viewBox="10.5 9.3 28 29.2"
           xmlns="http://www.w3.org/2000/svg"
+          overflow="hidden"
           aria-hidden="true"
         >
           {/* I */}
           <path
-            d="M11 10V24 38H22V24 10H11"
+            d="M11 10V24 38H22V24 10H11Z"
             fill="#FFFFFF"
           />
           {/* R */}
           <path
-            d="M25 10V24 38H38c0-6-1-9-6-11 9-3 8-19-7-17"
+            d="M25 10V24 38H38c0-6-1-9-6-11 9-3 8-19-7-17Z"
             fill="#FFFFFF"
           />
-
-          {/* White wipe mask: rectangle that reveals top→bottom */}
-          <clipPath id="loader-wipe-clip">
-            <rect className="loader-wipe-rect" x="0" y="0" width="50" height="50" />
-          </clipPath>
         </svg>
 
         {/* Phase 2 – animated wipe overlay (top→bottom white fill) */}

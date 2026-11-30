@@ -33,6 +33,7 @@
   position: relative;
   width: clamp(72px, 14vw, 112px);
   height: clamp(72px, 14vw, 112px);
+  overflow: hidden;
 }
 
 /* ── Both SVGs overlay exactly ── */
