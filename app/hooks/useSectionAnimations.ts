@@ -18,7 +18,6 @@ export function useSectionAnimations() {
     const ctx = gsap.context(() => {
       // 1. Staggered domino entrances (0.1s stagger) for card/item groups
       const staggerGroups: Array<{ container: string; items: string; rotateX?: number }> = [
-        { container: '.projects-grid',      items: '.project-card',   rotateX: 4 },
         { container: '.skills-grid',        items: '.skill-group',    rotateX: 4 },
         { container: '.about-capabilities', items: '.about-cap-pill', rotateX: 0 },
         { container: '.about-stats-row',    items: '.stat-block',     rotateX: 0 },
@@ -177,24 +176,7 @@ export function useSectionAnimations() {
       const grid = document.getElementById('projects-grid');
       if (grid) {
         const observer = new MutationObserver(() => {
-          grid.querySelectorAll<HTMLElement>('.project-card').forEach(card => {
-            attachTilt(card);
-            if (!card.classList.contains('visible')) {
-              gsap.fromTo(
-                card,
-                { autoAlpha: 0, y: 20, scale: 0.97 },
-                {
-                  autoAlpha: 1,
-                  y: 0,
-                  scale: 1,
-                  duration: 0.45,
-                  ease: 'power3.out',
-                  clearProps: 'willChange,transform',
-                  onComplete: () => card.classList.add('visible'),
-                },
-              );
-            }
-          });
+          grid.querySelectorAll<HTMLElement>('.project-card').forEach(attachTilt);
         });
         observer.observe(grid, { childList: true });
         cleanups.push(() => observer.disconnect());

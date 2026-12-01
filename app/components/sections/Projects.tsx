@@ -1,4 +1,5 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { gsap, ScrollTrigger } from '~/utils/gsap';
 import { ProjectCard } from '~/components/sections/ProjectCard';
 import { projects as PROJECTS } from '~/data/projects';
 import type { Project } from '~/data/projects';
@@ -16,6 +17,12 @@ const CATEGORIES = [
 
 export function Projects() {
   const [activeFilter, setActiveFilter] = useState<string>('all');
+  const [isScrollable, setIsScrollable] = useState(false);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   const handleFilter = useCallback((key: string) => {
     setActiveFilter(key);
@@ -25,18 +32,100 @@ export function Projects() {
     ? PROJECTS
     : PROJECTS.filter(p => p.category === activeFilter);
 
-  return (
-    <section className="projects" id="projects">
-      <div className="container">
+  useEffect(() => {
+    const section = sectionRef.current;
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!section || !viewport || !track) return;
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let st: ScrollTrigger | null = null;
+    let tween: gsap.core.Tween | null = null;
+
+    const getScrollDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
+
+    const setupHorizontalScroll = () => {
+      st?.kill();
+      tween?.kill();
+      st = null;
+      tween = null;
+      gsap.set(track, { x: 0 });
+      if (progressRef.current) {
+        gsap.set(progressRef.current, { scaleX: 0 });
+      }
+
+      const distance = getScrollDistance();
+      const canPin = visibleProjects.length > 1 && distance > 24 && !reducedMotion;
+      setIsScrollable(canPin);
+
+      if (!canPin) {
+        ScrollTrigger.refresh();
+        return;
+      }
+
+      tween = gsap.to(track, {
+        x: () => -getScrollDistance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top top',
+          end: () => `+=${getScrollDistance()}`,
+          pin: true,
+          scrub: 0.8,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: self => {
+            if (progressRef.current) {
+              gsap.set(progressRef.current, { scaleX: self.progress });
+            }
+          },
+        },
+      });
+      st = tween.scrollTrigger ?? null;
+      ScrollTrigger.refresh();
+    };
+
+    setupHorizontalScroll();
+
+    const resizeObserver = new ResizeObserver(() => {
+      setupHorizontalScroll();
+    });
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(track);
+
+    return () => {
+      resizeObserver.disconnect();
+      st?.kill();
+      tween?.kill();
+    };
+  }, [activeFilter, visibleProjects.length]);
+
+  const isSingle = visibleProjects.length <= 1;
+
+  return (
+    <section
+      className={`projects${isScrollable ? ' projects--pinned' : ''}`}
+      id="projects"
+      ref={sectionRef}
+    >
+      <div className="container">
         <div className="section-header-row reveal">
           <div>
             <span className="section-kicker">02 — Projects</span>
             <h2 className="section-title-xl">Selected<br />Work.</h2>
           </div>
-          <p className="section-lead">
-            Showing <span id="project-visible-count">{visibleProjects.length}</span> projects
-          </p>
+          <div className="projects-header-right">
+            <p className="section-lead">
+              Showing <span id="project-visible-count">{visibleProjects.length}</span>{' '}
+              {visibleProjects.length === 1 ? 'project' : 'projects'}
+              {isScrollable ? ' — scroll down to slide.' : '.'}
+            </p>
+            {isScrollable && (
+              <div className="projects-progress-track" aria-hidden="true">
+                <div className="projects-progress-fill" ref={progressRef} />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Filter bar */}
@@ -52,19 +141,19 @@ export function Projects() {
             </button>
           ))}
         </div>
+      </div>
 
-        {/* Project grid — standard CSS grid, no horizontal scroll */}
-        <div className="projects-grid" id="projects-grid">
-          {visibleProjects.map((proj, index) => (
-            <ProjectCard
-              key={proj.id}
-              project={proj}
-              index={index}
-              hidden={false}
-            />
+      {/* Full-bleed horizontal slideshow viewport (right → left) */}
+      <div className="projects-viewport" ref={viewportRef}>
+        <div
+          className={`projects-track${isSingle ? ' projects-track--single' : ''}`}
+          id="projects-grid"
+          ref={trackRef}
+        >
+          {visibleProjects.map(proj => (
+            <ProjectCard key={proj.id} project={proj} />
           ))}
         </div>
-
       </div>
     </section>
   );
