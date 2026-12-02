@@ -45,15 +45,22 @@ export function Hero({ scrollTo }: Props) {
         { x: 28, autoAlpha: 0 },
         { x: 0, autoAlpha: 1, duration: 0.65 }, 0.44);
 
-    tl.play(0);
+    const initialTimer = window.setTimeout(() => tl.play(0), 2200);
 
     ScrollTrigger.create({
       trigger: heroRef.current,
-      start: 'top 80%',
-      end: 'bottom 15%',
+      start: 'top 85%',
+      end: 'bottom 10%',
+      onEnter: () => {
+        window.clearTimeout(initialTimer);
+        if (tl.progress() === 0) tl.restart();
+      },
       onEnterBack: () => tl.restart(),
       onLeave: () => tl.pause(0),
+      onLeaveBack: () => tl.pause(0),
     });
+
+    return () => window.clearTimeout(initialTimer);
   }, { scope: heroRef });
 
   return (

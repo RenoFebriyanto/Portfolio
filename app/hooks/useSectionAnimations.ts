@@ -28,7 +28,7 @@ export function useSectionAnimations() {
       const bindReplayableSection = (
         sectionSelector: string,
         buildTimeline: (section: HTMLElement, tl: gsap.core.Timeline) => void,
-        start = 'top 82%',
+        start = 'top 88%',
       ) => {
         const section = document.querySelector<HTMLElement>(sectionSelector);
         if (!section) return;
@@ -39,16 +39,32 @@ export function useSectionAnimations() {
         });
         buildTimeline(section, tl);
 
-        ScrollTrigger.create({
+        const st = ScrollTrigger.create({
           trigger: section,
           start,
-          end: 'bottom 12%',
+          end: () => {
+            const container = section.parentElement?.classList.contains('pin-spacer')
+              ? section.parentElement
+              : section;
+            const span = container.offsetHeight + window.innerHeight * 0.74;
+            return `+=${Math.max(span, window.innerHeight * 0.8)}`;
+          },
+          refreshPriority: -1,
           invalidateOnRefresh: true,
           onEnter: () => tl.restart(),
           onEnterBack: () => tl.restart(),
           onLeave: () => tl.pause(0),
           onLeaveBack: () => tl.pause(0),
+          onRefresh: self => {
+            if (self.isActive && tl.progress() === 0) {
+              tl.progress(1);
+            }
+          },
         });
+
+        if (st.isActive) {
+          tl.progress(1);
+        }
       };
 
       const addHeaderChoreography = (section: HTMLElement, tl: gsap.core.Timeline) => {
