@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { gsap, ScrollTrigger } from '~/utils/gsap';
 
+/**
+ * Attaches replayable, multi-directional GSAP ScrollTrigger choreography
+ * to every section so animations re-trigger whenever a section enters view.
+ */
 export function useSectionAnimations() {
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,88 +13,256 @@ export function useSectionAnimations() {
 
     if (reducedMotion) {
       document.querySelectorAll<HTMLElement>('.reveal').forEach(el => {
-        gsap.set(el, { clearProps: 'all', autoAlpha: 1, y: 0, scale: 1 });
+        gsap.set(el, { clearProps: 'all', autoAlpha: 1, x: 0, y: 0, scale: 1 });
         el.classList.add('visible');
       });
       return;
     }
 
+    // Let GSAP own all .reveal transitions without CSS transition interference
+    document.querySelectorAll<HTMLElement>('.reveal').forEach(el => {
+      el.classList.add('scroll-reveal-driven', 'visible');
+    });
+
     const ctx = gsap.context(() => {
-      // 1. Staggered domino entrances (0.1s stagger) for card/item groups
-      const staggerGroups: Array<{ container: string; items: string; rotateX?: number }> = [
-        { container: '.skills-grid',        items: '.skill-group',    rotateX: 4 },
-        { container: '.about-capabilities', items: '.about-cap-pill', rotateX: 0 },
-        { container: '.about-stats-row',    items: '.stat-block',     rotateX: 0 },
-        { container: '.contact-socials',    items: '.social-link',    rotateX: 0 },
-      ];
+      const bindReplayableSection = (
+        sectionSelector: string,
+        buildTimeline: (section: HTMLElement, tl: gsap.core.Timeline) => void,
+        start = 'top 82%',
+      ) => {
+        const section = document.querySelector<HTMLElement>(sectionSelector);
+        if (!section) return;
 
-      const handledElements = new Set<HTMLElement>();
-
-      staggerGroups.forEach(({ container, items, rotateX = 0 }) => {
-        const containerEl = document.querySelector<HTMLElement>(container);
-        if (!containerEl) return;
-
-        const targets = Array.from(containerEl.querySelectorAll<HTMLElement>(items));
-        if (targets.length === 0) return;
-
-        targets.forEach(el => handledElements.add(el));
-
-        gsap.set(targets, {
-          autoAlpha: 0,
-          y: 30,
-          scale: 0.97,
-          ...(rotateX ? { rotationX: rotateX, transformPerspective: 900 } : {}),
+        const tl = gsap.timeline({
+          paused: true,
+          defaults: { ease: 'power3.out', duration: 0.7 },
         });
+        buildTimeline(section, tl);
 
         ScrollTrigger.create({
-          trigger: containerEl,
-          start: 'top 86%',
-          once: true,
-          onEnter: () => {
-            gsap.to(targets, {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              rotationX: 0,
-              duration: 0.72,
-              stagger: 0.1,
-              ease: 'power3.out',
-              clearProps: 'willChange,transform',
-              onComplete: () => {
-                targets.forEach(el => el.classList.add('visible'));
-              },
-            });
-          },
+          trigger: section,
+          start,
+          end: 'bottom 12%',
+          invalidateOnRefresh: true,
+          onEnter: () => tl.restart(),
+          onEnterBack: () => tl.restart(),
+          onLeave: () => tl.pause(0),
+          onLeaveBack: () => tl.pause(0),
         });
+      };
+
+      const addHeaderChoreography = (section: HTMLElement, tl: gsap.core.Timeline) => {
+        const headerRow = section.querySelector<HTMLElement>('.section-header-row');
+        const kicker = section.querySelector<HTMLElement>('.section-kicker');
+        const title = section.querySelector<HTMLElement>('.section-title-xl');
+        const lead = section.querySelector<HTMLElement>(
+          '.section-lead, .projects-header-right, .certificates-header-right',
+        );
+
+        if (headerRow) gsap.set(headerRow, { autoAlpha: 1, y: 0, scale: 1 });
+        if (kicker) {
+          tl.fromTo(kicker, { x: -28, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55 }, 0);
+        }
+        if (title) {
+          tl.fromTo(
+            title,
+            { x: -36, y: 14, autoAlpha: 0 },
+            { x: 0, y: 0, autoAlpha: 1, duration: 0.72 },
+            0.08,
+          );
+        }
+        if (lead) {
+          tl.fromTo(lead, { x: 36, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.68 }, 0.14);
+        }
+      };
+
+      // 1. ABOUT — bio & chips from left, stats staggered up, portrait card from right
+      bindReplayableSection('#about', (section, tl) => {
+        addHeaderChoreography(section, tl);
+
+        const bios = section.querySelectorAll<HTMLElement>('.about-bio');
+        const capWrap = section.querySelector<HTMLElement>('.about-capabilities');
+        const caps = section.querySelectorAll<HTMLElement>('.about-cap-pill');
+        const statsWrap = section.querySelector<HTMLElement>('.about-stats-row');
+        const stats = section.querySelectorAll<HTMLElement>('.stat-block');
+        const card = section.querySelector<HTMLElement>('.about-card');
+        const metaRows = section.querySelectorAll<HTMLElement>('.about-meta-row');
+
+        if (capWrap) gsap.set(capWrap, { autoAlpha: 1, y: 0, scale: 1 });
+        if (statsWrap) gsap.set(statsWrap, { autoAlpha: 1, y: 0, scale: 1 });
+
+        if (bios.length) {
+          tl.fromTo(
+            bios,
+            { x: -30, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.65, stagger: 0.12 },
+            0.2,
+          );
+        }
+        if (caps.length) {
+          tl.fromTo(
+            caps,
+            { y: 18, scale: 0.9, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.48, stagger: 0.055 },
+            0.34,
+          );
+        }
+        if (stats.length) {
+          tl.fromTo(
+            stats,
+            { y: 24, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.08 },
+            0.44,
+          );
+        }
+        if (card) {
+          tl.fromTo(
+            card,
+            { x: 44, scale: 0.96, autoAlpha: 0 },
+            { x: 0, scale: 1, autoAlpha: 1, duration: 0.78 },
+            0.22,
+          );
+        }
+        if (metaRows.length) {
+          tl.fromTo(
+            metaRows,
+            { x: 18, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.42, stagger: 0.05 },
+            0.42,
+          );
+        }
       });
 
-      // 2. Weightless scroll-triggered entrance for remaining .reveal elements
-      document.querySelectorAll<HTMLElement>('.reveal').forEach(el => {
-        if (handledElements.has(el)) return;
+      // 2. PROJECTS — header left/right + filter buttons staggered in
+      bindReplayableSection('#projects', (section, tl) => {
+        addHeaderChoreography(section, tl);
 
-        gsap.set(el, { autoAlpha: 0, y: 26, scale: 0.985 });
+        const filterWrap = section.querySelector<HTMLElement>('.projects-filter');
+        const filterBtns = section.querySelectorAll<HTMLElement>('.projects-filter .filter-btn');
+        if (filterWrap) gsap.set(filterWrap, { autoAlpha: 1, y: 0, scale: 1 });
 
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 88%',
-          once: true,
-          onEnter: () => {
-            gsap.to(el, {
-              autoAlpha: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.75,
-              ease: 'power3.out',
-              clearProps: 'willChange,transform',
-              onComplete: () => {
-                el.classList.add('visible');
-              },
-            });
-          },
-        });
+        if (filterBtns.length) {
+          tl.fromTo(
+            filterBtns,
+            { y: 16, scale: 0.9, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.45, stagger: 0.055 },
+            0.22,
+          );
+        }
       });
 
-      // 3. Spatial scroll parallax on Hero 3D centerpiece & About portrait card
+      // 3. CERTIFICATES — header left/right + single card reveal when not pinned
+      bindReplayableSection('#certificates', (section, tl) => {
+        addHeaderChoreography(section, tl);
+
+        const singleCard = section.querySelector<HTMLElement>(
+          '.certificates-track--single .certificate-card',
+        );
+        if (singleCard) {
+          tl.fromTo(
+            singleCard,
+            { y: 30, scale: 0.96, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.7 },
+            0.24,
+          );
+        }
+      });
+
+      // 4. SKILLS — alternating left/right cards + animated proficiency bars + exploring pills
+      bindReplayableSection('#skills', (section, tl) => {
+        addHeaderChoreography(section, tl);
+
+        const groups = Array.from(section.querySelectorAll<HTMLElement>('.skill-group'));
+        groups.forEach((group, idx) => {
+          const fromX = idx % 2 === 0 ? -36 : 36;
+          tl.fromTo(
+            group,
+            { x: fromX, y: 18, scale: 0.97, autoAlpha: 0 },
+            { x: 0, y: 0, scale: 1, autoAlpha: 1, duration: 0.68 },
+            0.2 + idx * 0.1,
+          );
+
+          const bars = group.querySelectorAll<HTMLElement>('.skill-bar-fill');
+          if (bars.length) {
+            tl.fromTo(
+              bars,
+              { scaleX: 0, transformOrigin: 'left center' },
+              { scaleX: 1, duration: 0.65, stagger: 0.05, ease: 'power2.out' },
+              0.38 + idx * 0.1,
+            );
+          }
+        });
+
+        const exploring = section.querySelector<HTMLElement>('.skills-exploring');
+        const pills = section.querySelectorAll<HTMLElement>('.skills-exploring-pill');
+        if (exploring) {
+          tl.fromTo(
+            exploring,
+            { y: 24, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.6 },
+            0.48,
+          );
+        }
+        if (pills.length) {
+          tl.fromTo(
+            pills,
+            { scale: 0.88, y: 10, autoAlpha: 0 },
+            { scale: 1, y: 0, autoAlpha: 1, duration: 0.42, stagger: 0.06 },
+            0.58,
+          );
+        }
+      });
+
+      // 5. CONTACT — left info + staggered socials, right form + staggered fields + footer
+      bindReplayableSection('#contact', (section, tl) => {
+        addHeaderChoreography(section, tl);
+
+        const info = section.querySelector<HTMLElement>('.contact-info');
+        const socials = section.querySelectorAll<HTMLElement>('.contact-socials .social-link');
+        const formWrap = section.querySelector<HTMLElement>('.contact-form-wrap');
+        const formFields = section.querySelectorAll<HTMLElement>(
+          '.contact-form .form-group, .contact-form .form-submit',
+        );
+        const footer = section.querySelector<HTMLElement>('.footer-bottom');
+
+        if (info) {
+          tl.fromTo(info, { x: -34, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.68 }, 0.2);
+        }
+        if (socials.length) {
+          tl.fromTo(
+            socials,
+            { x: -22, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.48, stagger: 0.075 },
+            0.32,
+          );
+        }
+        if (formWrap) {
+          tl.fromTo(
+            formWrap,
+            { x: 36, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.72 },
+            0.22,
+          );
+        }
+        if (formFields.length) {
+          tl.fromTo(
+            formFields,
+            { y: 16, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.45, stagger: 0.06 },
+            0.36,
+          );
+        }
+        if (footer) {
+          tl.fromTo(
+            footer,
+            { y: 18, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.55 },
+            0.52,
+          );
+        }
+      });
+
+      // Spatial scroll parallax on Hero 3D centerpiece & About portrait card
       const heroCenterpiece = document.querySelector<HTMLElement>('.hero-centerpiece');
       if (heroCenterpiece) {
         gsap.to(heroCenterpiece, {
@@ -126,7 +298,7 @@ export function useSectionAnimations() {
       }
     });
 
-    // 4. Weightless 3D spatial tilt on hover (desktop pointer only)
+    // Weightless 3D spatial tilt on hover (desktop pointer only)
     if (!isCoarsePointer) {
       const tiltSelector = '.project-card, .skill-group, .about-card';
       const attachTilt = (card: HTMLElement) => {
@@ -172,7 +344,6 @@ export function useSectionAnimations() {
 
       document.querySelectorAll<HTMLElement>(tiltSelector).forEach(attachTilt);
 
-      // Handle filtered project cards re-mounting
       const grid = document.getElementById('projects-grid');
       if (grid) {
         const observer = new MutationObserver(() => {

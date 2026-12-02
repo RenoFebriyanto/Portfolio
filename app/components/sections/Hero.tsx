@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { gsap, useGSAP } from '~/utils/gsap';
+import { gsap, ScrollTrigger, useGSAP } from '~/utils/gsap';
 import { Hero3D } from '~/components/ui/Hero3D';
 
 interface Props {
@@ -25,12 +25,35 @@ export function Hero({ scrollTo }: Props) {
   useGSAP(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.hero-top-block .hero-heading',   { y: 48, opacity: 0, duration: 0.85 }, 0.1)
-      .from('.hero-top-block .hero-role',      { y: 20, opacity: 0, duration: 0.65 }, 0.25)
-      .from('.hero-top-block .hero-cta-row',   { y: 24, opacity: 0, duration: 0.65 }, 0.35)
-      .from('.hero-centerpiece',               { scale: 0.9, opacity: 0, duration: 1.0, ease: 'power2.out' }, 0.2)
-      .from('.hero-bottom-bar',                { y: 20, opacity: 0, duration: 0.65 }, 0.45);
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+    tl.fromTo('.hero-top-block .hero-heading',
+        { x: -38, y: 24, autoAlpha: 0 },
+        { x: 0, y: 0, autoAlpha: 1, duration: 0.8 }, 0.08)
+      .fromTo('.hero-top-block .hero-role',
+        { x: 32, autoAlpha: 0 },
+        { x: 0, autoAlpha: 1, duration: 0.65 }, 0.2)
+      .fromTo('.hero-top-block .hero-cta-row .pill-btn',
+        { y: 22, scale: 0.92, autoAlpha: 0 },
+        { y: 0, scale: 1, autoAlpha: 1, duration: 0.6, stagger: 0.1 }, 0.3)
+      .fromTo('.hero-centerpiece',
+        { scale: 0.88, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.95, ease: 'power2.out' }, 0.15)
+      .fromTo('.hero-bottom-bar .hero-meta-left',
+        { x: -28, autoAlpha: 0 },
+        { x: 0, autoAlpha: 1, duration: 0.65 }, 0.38)
+      .fromTo('.hero-bottom-bar .hero-reel-card',
+        { x: 28, autoAlpha: 0 },
+        { x: 0, autoAlpha: 1, duration: 0.65 }, 0.44);
+
+    tl.play(0);
+
+    ScrollTrigger.create({
+      trigger: heroRef.current,
+      start: 'top 80%',
+      end: 'bottom 15%',
+      onEnterBack: () => tl.restart(),
+      onLeave: () => tl.pause(0),
+    });
   }, { scope: heroRef });
 
   return (
