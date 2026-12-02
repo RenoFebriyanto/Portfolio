@@ -41,10 +41,15 @@ export function Projects() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let st: ScrollTrigger | null = null;
     let tween: gsap.core.Tween | null = null;
+    let lastDistance = -1;
 
     const getScrollDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 
     const setupHorizontalScroll = () => {
+      const distance = getScrollDistance();
+      if (lastDistance !== -1 && Math.abs(distance - lastDistance) <= 4) return;
+      lastDistance = distance;
+
       st?.kill();
       tween?.kill();
       st = null;
@@ -54,11 +59,11 @@ export function Projects() {
         gsap.set(progressRef.current, { scaleX: 0 });
       }
 
-      const distance = getScrollDistance();
       const canPin = visibleProjects.length > 1 && distance > 24 && !reducedMotion;
       setIsScrollable(canPin);
 
       if (!canPin) {
+        ScrollTrigger.sort();
         ScrollTrigger.refresh();
         return;
       }
@@ -82,6 +87,7 @@ export function Projects() {
         },
       });
       st = tween.scrollTrigger ?? null;
+      ScrollTrigger.sort();
       ScrollTrigger.refresh();
     };
 

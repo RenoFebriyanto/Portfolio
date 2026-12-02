@@ -18,10 +18,15 @@ export function Certificates() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let st: ScrollTrigger | null = null;
     let tween: gsap.core.Tween | null = null;
+    let lastDistance = -1;
 
     const getScrollDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 
     const setupHorizontalScroll = () => {
+      const distance = getScrollDistance();
+      if (lastDistance !== -1 && Math.abs(distance - lastDistance) <= 4) return;
+      lastDistance = distance;
+
       st?.kill();
       tween?.kill();
       st = null;
@@ -31,11 +36,14 @@ export function Certificates() {
         gsap.set(progressRef.current, { scaleX: 0 });
       }
 
-      const distance = getScrollDistance();
       const canPin = CERTIFICATES.length > 1 && distance > 24 && !reducedMotion;
       setIsScrollable(canPin);
 
-      if (!canPin) return;
+      if (!canPin) {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+        return;
+      }
 
       tween = gsap.to(track, {
         x: () => -getScrollDistance(),
@@ -56,13 +64,14 @@ export function Certificates() {
         },
       });
       st = tween.scrollTrigger ?? null;
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
     };
 
     setupHorizontalScroll();
 
     const resizeObserver = new ResizeObserver(() => {
       setupHorizontalScroll();
-      ScrollTrigger.refresh();
     });
     resizeObserver.observe(viewport);
     resizeObserver.observe(track);

@@ -25,6 +25,8 @@ export function useSectionAnimations() {
     });
 
     const ctx = gsap.context(() => {
+      const SECTION_ORDER = ['#hero', '#about', '#projects', '#certificates', '#skills', '#contact'];
+
       const bindReplayableSection = (
         sectionSelector: string,
         buildTimeline: (section: HTMLElement, tl: gsap.core.Timeline) => void,
@@ -39,17 +41,17 @@ export function useSectionAnimations() {
         });
         buildTimeline(section, tl);
 
+        const idx = SECTION_ORDER.indexOf(sectionSelector);
+        const nextSelector = idx !== -1 && idx + 1 < SECTION_ORDER.length ? SECTION_ORDER[idx + 1] : null;
+        const nextSection = nextSelector ? document.querySelector<HTMLElement>(nextSelector) : null;
+
         const st = ScrollTrigger.create({
           trigger: section,
           start,
-          end: () => {
-            const container = section.parentElement?.classList.contains('pin-spacer')
-              ? section.parentElement
-              : section;
-            const span = container.offsetHeight + window.innerHeight * 0.74;
-            return `+=${Math.max(span, window.innerHeight * 0.8)}`;
-          },
-          refreshPriority: -1,
+          ...(nextSection
+            ? { endTrigger: nextSection, end: 'top -15%' }
+            : { end: 'bottom top' }),
+          refreshPriority: -10,
           invalidateOnRefresh: true,
           onEnter: () => tl.restart(),
           onEnterBack: () => tl.restart(),
