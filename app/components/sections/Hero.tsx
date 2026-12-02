@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { gsap, ScrollTrigger, useGSAP } from '~/utils/gsap';
+import { gsap, useGSAP } from '~/utils/gsap';
 import { Hero3D } from '~/components/ui/Hero3D';
 
 interface Props {
@@ -46,21 +46,39 @@ export function Hero({ scrollTo }: Props) {
         { x: 0, autoAlpha: 1, duration: 0.65 }, 0.44);
 
     const initialTimer = window.setTimeout(() => tl.play(0), 2200);
+    let shown = true;
+    let rafId = 0;
 
-    ScrollTrigger.create({
-      trigger: heroRef.current,
-      start: 'top 85%',
-      end: 'bottom 10%',
-      onEnter: () => {
+    const updateHeroVisibility = () => {
+      rafId = 0;
+      const el = heroRef.current;
+      if (!el) return;
+      const vh = window.innerHeight || 1;
+      const rect = el.getBoundingClientRect();
+      const entering = rect.top <= vh * 0.85 && rect.bottom > vh * 0.08;
+      const offScreen = rect.bottom <= 0 || rect.top >= vh;
+
+      if (!shown && entering) {
+        shown = true;
         window.clearTimeout(initialTimer);
-        if (tl.progress() === 0) tl.restart();
-      },
-      onEnterBack: () => tl.restart(),
-      onLeave: () => tl.pause(0),
-      onLeaveBack: () => tl.pause(0),
-    });
+        tl.restart();
+      } else if (shown && offScreen) {
+        shown = false;
+        tl.pause(0);
+      }
+    };
 
-    return () => window.clearTimeout(initialTimer);
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateHeroVisibility);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, { scope: heroRef });
 
   return (

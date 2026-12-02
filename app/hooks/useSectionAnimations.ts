@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { gsap, ScrollTrigger } from '~/utils/gsap';
 
 /**
- * Attaches replayable, multi-directional GSAP ScrollTrigger choreography
- * to every section so animations re-trigger whenever a section enters view.
+ * Attaches replayable, multi-directional GSAP choreography to every section.
+ * Uses bounding-rect visibility tracking so pinned sections (#projects, #certificates)
+ * never reset mid-slideshow and only reset once scrolled completely off-screen.
  */
 export function useSectionAnimations() {
   useEffect(() => {
@@ -25,12 +26,15 @@ export function useSectionAnimations() {
     });
 
     const ctx = gsap.context(() => {
-      const SECTION_ORDER = ['#hero', '#about', '#projects', '#certificates', '#skills', '#contact'];
+      const sectionEntries: Array<{
+        section: HTMLElement;
+        tl: gsap.core.Timeline;
+        shown: boolean;
+      }> = [];
 
       const bindReplayableSection = (
         sectionSelector: string,
         buildTimeline: (section: HTMLElement, tl: gsap.core.Timeline) => void,
-        start = 'top 88%',
       ) => {
         const section = document.querySelector<HTMLElement>(sectionSelector);
         if (!section) return;
@@ -40,33 +44,7 @@ export function useSectionAnimations() {
           defaults: { ease: 'power3.out', duration: 0.7 },
         });
         buildTimeline(section, tl);
-
-        const idx = SECTION_ORDER.indexOf(sectionSelector);
-        const nextSelector = idx !== -1 && idx + 1 < SECTION_ORDER.length ? SECTION_ORDER[idx + 1] : null;
-        const nextSection = nextSelector ? document.querySelector<HTMLElement>(nextSelector) : null;
-
-        const st = ScrollTrigger.create({
-          trigger: section,
-          start,
-          ...(nextSection
-            ? { endTrigger: nextSection, end: 'top -15%' }
-            : { end: 'bottom top' }),
-          refreshPriority: -10,
-          invalidateOnRefresh: true,
-          onEnter: () => tl.restart(),
-          onEnterBack: () => tl.restart(),
-          onLeave: () => tl.pause(0),
-          onLeaveBack: () => tl.pause(0),
-          onRefresh: self => {
-            if (self.isActive && tl.progress() === 0) {
-              tl.progress(1);
-            }
-          },
-        });
-
-        if (st.isActive) {
-          tl.progress(1);
-        }
+        sectionEntries.push({ section, tl, shown: false });
       };
 
       const addHeaderChoreography = (section: HTMLElement, tl: gsap.core.Timeline) => {
@@ -278,6 +256,41 @@ export function useSectionAnimations() {
             0.52,
           );
         }
+      });
+
+      // Evaluate section visibility directly via bounding rects so pinned sections
+      // (#projects, #certificates) never reset while still visible on screen.
+      let rafId = 0;
+      const updateSectionVisibility = () => {
+        rafId = 0;
+        const vh = window.innerHeight || 1;
+        sectionEntries.forEach(entry => {
+          const rect = entry.section.getBoundingClientRect();
+          const entering = rect.top <= vh * 0.88 && rect.bottom > vh * 0.08;
+          const offScreen = rect.bottom <= 0 || rect.top >= vh;
+
+          if (!entry.shown && entering) {
+            entry.shown = true;
+            entry.tl.restart();
+          } else if (entry.shown && offScreen) {
+            entry.shown = false;
+            entry.tl.pause(0);
+          }
+        });
+      };
+
+      const onScrollOrResize = () => {
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(updateSectionVisibility);
+      };
+
+      updateSectionVisibility();
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize);
+      cleanups.push(() => {
+        window.removeEventListener('scroll', onScrollOrResize);
+        window.removeEventListener('resize', onScrollOrResize);
+        if (rafId) window.cancelAnimationFrame(rafId);
       });
 
       // Spatial scroll parallax on Hero 3D centerpiece & About portrait card
