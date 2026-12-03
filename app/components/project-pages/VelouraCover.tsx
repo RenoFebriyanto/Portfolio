@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '~/utils/gsap';
 
-interface VelouraDecal {
+interface VelouraAsset {
   name: string;
-  src: string;
+  type: 'pdf' | 'image' | 'logo';
+  url: string;
+  thumb?: string;
 }
 
 interface VelouraDesign {
@@ -12,32 +14,44 @@ interface VelouraDesign {
   category: string;
   spec: string;
   description: string;
-  pdfUrl: string;
-  decals: VelouraDecal[];
+  /** Image hasil produksi cover mobil */
+  productionImage: string;
+  /** Integrated decals & production files (PDF, logo, image, dll.) */
+  assets: VelouraAsset[];
 }
 
 /* ============================================================
    VELOURA DESIGNS — 1 card per car cover design.
-   Tambahkan design mobil baru di sini; jika > 1 dan melebihi
-   lebar layar, horizontal scroll-stop aktif otomatis.
+   Ganti `productionImage` dengan foto hasil produksi tiap project,
+   dan isi `assets` dengan file PDF pattern, logo, atau image decal.
+   Jika > 1 design & melebihi layar, horizontal scroll-stop aktif otomatis.
    ============================================================ */
 const VELOURA_DESIGNS: VelouraDesign[] = [
   {
     id: 1,
     title: 'Mercedes-AMG Black Series',
-    category: 'Custom Cover Pattern · Production',
+    category: 'Custom Cover · Production',
     spec: 'Full Body + Mirror Pockets',
     description:
-      'Complete car cover cutting pattern engineered for the Mercedes-AMG Black Series — mapping hood, roof, left and right body flanks, rear trim, and mirror pockets with integrated Mercedes-Benz star and AMG Black Series decal placements ready for print and production.',
-    pdfUrl: '/Assets/project/design/veloura/amg-black-series-pattern.pdf',
-    decals: [
+      'Complete custom car cover pattern & production decals tailored for the Mercedes-AMG Black Series — engineered for accurate panel cutting, seam alignment, and client-ready print output.',
+    productionImage: '/Assets/project/design/veloura/veloura-cover-preview.svg',
+    assets: [
+      {
+        name: 'Pattern Cut (PDF)',
+        type: 'pdf',
+        url: '/Assets/project/design/veloura/amg-black-series-pattern.pdf',
+      },
       {
         name: 'AMG Black Series',
-        src: '/Assets/project/design/veloura/amg-black-series-logo.png',
+        type: 'logo',
+        url: '/Assets/project/design/veloura/amg-black-series-logo.png',
+        thumb: '/Assets/project/design/veloura/amg-black-series-logo.png',
       },
       {
         name: 'Mercedes-Benz Emblem',
-        src: '/Assets/project/design/veloura/mercedes-star-logo.png',
+        type: 'logo',
+        url: '/Assets/project/design/veloura/mercedes-star-logo.png',
+        thumb: '/Assets/project/design/veloura/mercedes-star-logo.png',
       },
     ],
   },
@@ -61,11 +75,13 @@ const VELOURA_META = [
 export function VelouraCoverDetail() {
   const [isScrollable, setIsScrollable] = useState(false);
 
+  const pageRef = useRef<HTMLDivElement>(null);
   const designsSectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
 
+  // Horizontal scroll-stop for Section 02 (active when > 1 design overflows)
   useEffect(() => {
     const section = designsSectionRef.current;
     const viewport = viewportRef.current;
@@ -140,6 +156,206 @@ export function VelouraCoverDetail() {
     };
   }, []);
 
+  // Replayable GSAP choreography & 3D hover tilt matching homepage
+  useEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    if (reducedMotion) return;
+
+    const cleanups: Array<() => void> = [];
+
+    const ctx = gsap.context(() => {
+      const entries: Array<{
+        section: HTMLElement;
+        tl: gsap.core.Timeline;
+        shown: boolean;
+      }> = [];
+
+      const addHeader = (section: HTMLElement, tl: gsap.core.Timeline) => {
+        const kicker = section.querySelector<HTMLElement>('.section-kicker');
+        const title = section.querySelector<HTMLElement>('.section-title-xl');
+        const lead = section.querySelector<HTMLElement>(
+          '.section-lead, .veloura-designs-header-right',
+        );
+        if (kicker) {
+          tl.fromTo(kicker, { x: -28, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.55 }, 0);
+        }
+        if (title) {
+          tl.fromTo(
+            title,
+            { x: -36, y: 14, autoAlpha: 0 },
+            { x: 0, y: 0, autoAlpha: 1, duration: 0.72 },
+            0.08,
+          );
+        }
+        if (lead) {
+          tl.fromTo(lead, { x: 36, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.68 }, 0.14);
+        }
+      };
+
+      // Section 01: Overview
+      const overview = root.querySelector<HTMLElement>('#veloura-overview');
+      if (overview) {
+        const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out', duration: 0.7 } });
+        addHeader(overview, tl);
+
+        const copies = overview.querySelectorAll<HTMLElement>('.veloura-copy');
+        const chips = overview.querySelectorAll<HTMLElement>('.about-cap-pill');
+        const specCard = overview.querySelector<HTMLElement>('.veloura-spec-card');
+        const metaRows = overview.querySelectorAll<HTMLElement>('.about-meta-row');
+
+        if (copies.length) {
+          tl.fromTo(
+            copies,
+            { x: -30, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.65, stagger: 0.12 },
+            0.2,
+          );
+        }
+        if (chips.length) {
+          tl.fromTo(
+            chips,
+            { y: 16, scale: 0.9, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.48, stagger: 0.055 },
+            0.34,
+          );
+        }
+        if (specCard) {
+          tl.fromTo(
+            specCard,
+            { x: 44, scale: 0.96, autoAlpha: 0 },
+            { x: 0, scale: 1, autoAlpha: 1, duration: 0.78 },
+            0.22,
+          );
+        }
+        if (metaRows.length) {
+          tl.fromTo(
+            metaRows,
+            { x: 18, autoAlpha: 0 },
+            { x: 0, autoAlpha: 1, duration: 0.42, stagger: 0.05 },
+            0.42,
+          );
+        }
+        entries.push({ section: overview, tl, shown: false });
+      }
+
+      // Section 02: Designs
+      const designs = root.querySelector<HTMLElement>('#veloura-designs');
+      if (designs) {
+        const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out', duration: 0.7 } });
+        addHeader(designs, tl);
+
+        const singleCard = designs.querySelector<HTMLElement>(
+          '.veloura-track--single .veloura-design-card',
+        );
+        const decalChips = designs.querySelectorAll<HTMLElement>(
+          '.veloura-track--single .veloura-decal-chip',
+        );
+        if (singleCard) {
+          tl.fromTo(
+            singleCard,
+            { y: 28, scale: 0.96, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.7 },
+            0.22,
+          );
+        }
+        if (decalChips.length) {
+          tl.fromTo(
+            decalChips,
+            { y: 12, scale: 0.92, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.45, stagger: 0.06 },
+            0.42,
+          );
+        }
+        entries.push({ section: designs, tl, shown: false });
+      }
+
+      // Footer
+      const footer = root.querySelector<HTMLElement>('.veloura-footer');
+      if (footer) {
+        const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out', duration: 0.6 } });
+        tl.fromTo(footer, { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1 }, 0);
+        entries.push({ section: footer, tl, shown: false });
+      }
+
+      let rafId = 0;
+      const updateVisibility = () => {
+        rafId = 0;
+        const vh = window.innerHeight || 1;
+        entries.forEach(entry => {
+          const rect = entry.section.getBoundingClientRect();
+          const entering = rect.top <= vh * 0.88 && rect.bottom > vh * 0.08;
+          const offScreen = rect.bottom <= 0 || rect.top >= vh;
+
+          if (!entry.shown && entering) {
+            entry.shown = true;
+            entry.tl.restart();
+          } else if (entry.shown && offScreen) {
+            entry.shown = false;
+            entry.tl.pause(0);
+          }
+        });
+      };
+
+      const onScrollOrResize = () => {
+        if (rafId) return;
+        rafId = window.requestAnimationFrame(updateVisibility);
+      };
+
+      updateVisibility();
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize);
+      cleanups.push(() => {
+        window.removeEventListener('scroll', onScrollOrResize);
+        window.removeEventListener('resize', onScrollOrResize);
+        if (rafId) window.cancelAnimationFrame(rafId);
+      });
+    }, pageRef);
+
+    // Subtle 3D spatial tilt on hover (desktop only)
+    if (!isCoarsePointer) {
+      root.querySelectorAll<HTMLElement>('.veloura-spec-card, .veloura-design-card').forEach(card => {
+        const rx = gsap.quickTo(card, 'rotationX', { duration: 0.35, ease: 'power3.out' });
+        const ry = gsap.quickTo(card, 'rotationY', { duration: 0.35, ease: 'power3.out' });
+
+        const onEnter = () => {
+          card.style.willChange = 'transform';
+          gsap.set(card, { transformPerspective: 900 });
+        };
+        const onMove = (e: PointerEvent) => {
+          if (e.pointerType === 'touch') return;
+          const rect = card.getBoundingClientRect();
+          const nx = (e.clientX - rect.left) / rect.width - 0.5;
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          rx(-ny * 5);
+          ry(nx * 5);
+        };
+        const onLeave = () => {
+          rx(0);
+          ry(0);
+          window.setTimeout(() => { card.style.willChange = 'auto'; }, 350);
+        };
+
+        card.addEventListener('pointerenter', onEnter);
+        card.addEventListener('pointermove', onMove);
+        card.addEventListener('pointerleave', onLeave);
+        cleanups.push(() => {
+          card.removeEventListener('pointerenter', onEnter);
+          card.removeEventListener('pointermove', onMove);
+          card.removeEventListener('pointerleave', onLeave);
+        });
+      });
+    }
+
+    return () => {
+      ctx.revert();
+      cleanups.forEach(fn => fn());
+    };
+  }, []);
+
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
@@ -150,7 +366,7 @@ export function VelouraCoverDetail() {
   const isSingle = VELOURA_DESIGNS.length <= 1;
 
   return (
-    <div className="veloura-page">
+    <div className="veloura-page" ref={pageRef}>
       {/* Top Bar matching main portfolio Nav */}
       <header className="vexo-nav scrolled veloura-nav">
         <div className="vexo-nav-left">
@@ -291,11 +507,12 @@ export function VelouraCoverDetail() {
                   <article key={item.id} className="veloura-design-card">
                     <div className="veloura-design-media">
                       <span className="veloura-design-num">{num}</span>
-                      <iframe
-                        src={`${item.pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
-                        title={item.title}
-                        className="veloura-design-pdf"
+                      <img
+                        src={item.productionImage}
+                        alt={`${item.title} production preview`}
+                        className="veloura-design-prod-img"
                         loading="lazy"
+                        draggable={false}
                       />
                     </div>
 
@@ -308,45 +525,37 @@ export function VelouraCoverDetail() {
                       <h3 className="veloura-design-title">{item.title}</h3>
                       <p className="veloura-design-desc">{item.description}</p>
 
-                      {item.decals.length > 0 && (
+                      {item.assets.length > 0 && (
                         <div className="veloura-decal-strip">
-                          <span className="veloura-decal-label">Integrated Decals</span>
+                          <span className="veloura-decal-label">Integrated Decals &amp; Files</span>
                           <div className="veloura-decal-list">
-                            {item.decals.map(decal => (
+                            {item.assets.map(asset => (
                               <a
-                                key={decal.name}
-                                href={decal.src}
+                                key={asset.name}
+                                href={asset.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="veloura-decal-chip"
-                                title={`View ${decal.name}`}
+                                title={`Open ${asset.name}`}
                               >
-                                <img
-                                  src={decal.src}
-                                  alt={decal.name}
-                                  className="veloura-decal-thumb"
-                                  draggable={false}
-                                />
-                                <span>{decal.name}</span>
+                                {asset.thumb ? (
+                                  <img
+                                    src={asset.thumb}
+                                    alt={asset.name}
+                                    className="veloura-decal-thumb"
+                                    draggable={false}
+                                  />
+                                ) : (
+                                  <span className="veloura-decal-badge">
+                                    {asset.type.toUpperCase()}
+                                  </span>
+                                )}
+                                <span>{asset.name}</span>
                               </a>
                             ))}
                           </div>
                         </div>
                       )}
-
-                      <div className="veloura-design-footer">
-                        <a
-                          href={item.pdfUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="veloura-design-link"
-                        >
-                          Open Pattern PDF{' '}
-                          <span className="veloura-design-arrow" aria-hidden="true">
-                            →
-                          </span>
-                        </a>
-                      </div>
                     </div>
                   </article>
                 );

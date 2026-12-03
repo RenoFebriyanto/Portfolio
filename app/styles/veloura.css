@@ -141,11 +141,11 @@
 }
 
 .veloura-design-card {
-  width: clamp(320px, 44vw, 560px);
+  width: clamp(290px, 34vw, 440px);
   flex-shrink: 0;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -153,7 +153,7 @@
 }
 
 .veloura-track--single .veloura-design-card {
-  width: min(760px, 100%);
+  width: min(480px, 100%);
 }
 
 .veloura-design-card:hover {
@@ -191,29 +191,20 @@
   color: var(--ink-primary);
 }
 
-.veloura-design-img {
-  width: 82%;
-  height: 76%;
-  object-fit: contain;
+.veloura-design-prod-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   display: block;
-  transition: transform 0.35s var(--ease-smooth);
+  transition: transform 0.45s var(--ease-smooth);
 }
 
-.veloura-design-card:hover .veloura-design-img {
+.veloura-design-card:hover .veloura-design-prod-img {
   transform: scale(1.04);
 }
 
-.veloura-design-pdf {
-  width: 100%;
-  height: 100%;
-  border: none;
-  display: block;
-  background-color: #FFFFFF;
-  pointer-events: none;
-}
-
 .veloura-design-body {
-  padding: 22px;
+  padding: 18px 20px 20px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -295,6 +286,18 @@
   height: 18px;
   object-fit: contain;
   display: block;
+}
+
+.veloura-decal-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--ink-primary);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .veloura-design-footer {

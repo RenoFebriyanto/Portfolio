@@ -18,6 +18,8 @@
 }
 
 /* Subtle architectural studio cross-lines (like VEXO backdrop) */
+
+/* Subtle architectural studio cross-lines (like VEXO backdrop) */
 .hero::before {
   content: '';
   position: absolute;
