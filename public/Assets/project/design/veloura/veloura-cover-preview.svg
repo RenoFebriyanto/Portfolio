@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CFDCE3"/>
+      <stop offset="55%" stop-color="#E2EBEF"/>
+      <stop offset="100%" stop-color="#EEF3F6"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#0D0E11" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <!-- Stylized car cover pattern panels -->
+  <g transform="translate(65, 118)">
+    <!-- Front hood panel -->
+    <path d="M10 150 L95 142 L95 215 L10 215 Z" fill="#D8DADB" stroke="#0D0E11" stroke-width="1.5"/>
+    <!-- Left flank -->
+    <path d="M105 138 Q185 88 265 132 L292 122 L272 215 L105 215 Z" fill="#D8DADB" stroke="#0D0E11" stroke-width="1.5"/>
+    <!-- Roof / center panel -->
+    <path d="M298 122 L370 122 L385 215 L283 215 Z" fill="#D8DADB" stroke="#0D0E11" stroke-width="1.5"/>
+    <!-- Right flank -->
+    <path d="M376 122 L404 132 Q484 88 564 138 L564 215 L395 215 Z" fill="#D8DADB" stroke="#0D0E11" stroke-width="1.5"/>
+    <!-- Rear / side trim -->
+    <path d="M576 142 L660 150 L660 215 L576 215 Z" fill="#D8DADB" stroke="#0D0E11" stroke-width="1.5"/>
+    <!-- Mirror pockets -->
+    <path d="M20 75 Q36 52 52 75 L52 105 L20 105 Z" fill="#D8DADB" stroke="#0D0E11" stroke-width="1.5"/>
+    <path d="M68 75 Q84 52 100 75 L100 105 L68 105 Z" fill="#D8DADB" stroke="#0D0E11" stroke-width="1.5"/>
+    <!-- Subtle stitch / cut markers -->
+    <line x1="10" y1="226" x2="660" y2="226" stroke="#0D0E11" stroke-opacity="0.25" stroke-dasharray="6 6"/>
+  </g>
+
+  <!-- Editorial top label -->
+  <text x="56" y="74" font-family="monospace" font-size="13" letter-spacing="3" fill="#535961">07 · PATTERN &amp; PRINT DESIGN</text>
+  <text x="56" y="114" font-family="sans-serif" font-weight="700" font-size="38" letter-spacing="-1" fill="#0D0E11">VELOURA CAR COVER</text>
+
+  <!-- Bottom spec bar -->
+  <text x="56" y="446" font-family="monospace" font-size="12" letter-spacing="2" fill="#535961">CUSTOM AUTOMOTIVE PATTERN · PRODUCTION READY</text>
+  <rect x="614" y="426" width="130" height="30" rx="15" fill="#0D0E11"/>
+  <text x="679" y="445" text-anchor="middle" font-family="monospace" font-size="11" letter-spacing="1.5" fill="#FFFFFF">DESIGN</text>
+</svg>

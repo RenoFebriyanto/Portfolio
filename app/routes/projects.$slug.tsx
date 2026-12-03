@@ -4,10 +4,12 @@ import { projects }  from '~/data/projects';
 /* Per-project detail components */
 import { ForbiddenSpaceDetail } from '~/components/project-pages/ForbiddenSpace';
 import { BiographHorizonDetail } from '~/components/project-pages/BiographHorizon';
+import { VelouraCoverDetail } from '~/components/project-pages/VelouraCover';
 
 const PROJECT_PAGES: Record<string, React.ComponentType> = {
   'forbidden-space': ForbiddenSpaceDetail,
   'biographhorizon':  BiographHorizonDetail,
+  'veloura-cover':   VelouraCoverDetail,
 };
 
 export default function ProjectSlug() {

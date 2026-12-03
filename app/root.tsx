@@ -25,6 +25,7 @@ import "~/styles/projects.css";
 import "~/styles/certificates.css";
 import "~/styles/skills.css";
 import "~/styles/contact.css";
+import "~/styles/veloura.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();

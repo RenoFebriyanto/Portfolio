@@ -7,12 +7,13 @@ import type { Project } from '~/data/projects';
 export type { Project };
 
 const CATEGORIES = [
-  { key: 'all',  label: 'All'            },
-  { key: 'game', label: 'Game Dev'       },
-  { key: '3d',   label: '3D Art'         },
-  { key: 'vfx',  label: 'Visual Effects' },
-  { key: 'web',  label: 'Web'            },
-  { key: 'app',  label: 'Application'    },
+  { key: 'all',    label: 'All'            },
+  { key: 'design', label: 'Design'         },
+  { key: 'game',   label: 'Game Dev'       },
+  { key: '3d',     label: '3D Art'         },
+  { key: 'vfx',    label: 'Visual Effects' },
+  { key: 'web',    label: 'Web'            },
+  { key: 'app',    label: 'Application'    },
 ];
 
 export function Projects() {

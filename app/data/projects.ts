@@ -5,7 +5,7 @@
    ikut update karena keduanya import dari file ini.
    ============================================================ */
 
-export type ProjectCategory = 'game' | '3d' | 'vfx' | 'web' | 'app';
+export type ProjectCategory = 'game' | '3d' | 'vfx' | 'web' | 'app' | 'design';
 export type ProjectStatus   = 'completed' | 'wip' | 'archived' | 'concept';
 
 export interface Project {
@@ -142,6 +142,23 @@ export const projects: Project[] = [
     status:        'concept',
     statusLabel:   'Need Update',
     year:          2025,
+  },
+  {
+    id:            7,
+    slug:          'veloura-cover',
+    title:         'Veloura Car Cover',
+    category:      'design',
+    categoryLabel: 'Design',
+    description:
+      'Custom automotive car cover pattern and print-ready graphic design created for Veloura — engineered for precision panel cutting, decal placement, and client production.',
+    tags:          ['Pattern Design', 'Print Production', 'Vector Graphics'],
+    accentColor:   '#0D0E11',
+    previewImage:  '/Assets/project/design/veloura/veloura-cover-preview.svg',
+    detailPath:    '/projects/veloura-cover',
+    link:          '/projects/veloura-cover',
+    status:        'completed',
+    statusLabel:   'Completed',
+    year:          2026,
   },
 ];
 
