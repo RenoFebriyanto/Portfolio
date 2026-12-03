@@ -1,67 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger } from '~/utils/gsap';
 
+interface VelouraDecal {
+  name: string;
+  src: string;
+}
+
 interface VelouraDesign {
   id: number;
   title: string;
   category: string;
   spec: string;
   description: string;
-  imageUrl?: string;
-  pdfUrl?: string;
-  assetUrl: string;
-  ctaLabel: string;
+  pdfUrl: string;
+  decals: VelouraDecal[];
 }
 
+/* ============================================================
+   VELOURA DESIGNS — 1 card per car cover design.
+   Tambahkan design mobil baru di sini; jika > 1 dan melebihi
+   lebar layar, horizontal scroll-stop aktif otomatis.
+   ============================================================ */
 const VELOURA_DESIGNS: VelouraDesign[] = [
   {
     id: 1,
-    title: 'Mercedes-AMG Black Series — Full Cover Pattern',
-    category: 'Cutting Pattern · PDF',
-    spec: 'Multi-Panel Body & Mirror Pockets',
+    title: 'Mercedes-AMG Black Series',
+    category: 'Custom Cover Pattern · Production',
+    spec: 'Full Body + Mirror Pockets',
     description:
-      'Complete production cutting template mapped across hood, roof, left/right flanks, rear trim, and mirror pockets with integrated emblem and AMG Black Series placement.',
+      'Complete car cover cutting pattern engineered for the Mercedes-AMG Black Series — mapping hood, roof, left and right body flanks, rear trim, and mirror pockets with integrated Mercedes-Benz star and AMG Black Series decal placements ready for print and production.',
     pdfUrl: '/Assets/project/design/veloura/amg-black-series-pattern.pdf',
-    assetUrl: '/Assets/project/design/veloura/amg-black-series-pattern.pdf',
-    ctaLabel: 'Open Pattern PDF',
-  },
-  {
-    id: 2,
-    title: 'AMG Black Series — Panel Graphic',
-    category: 'Print Graphic · Vector',
-    spec: 'Roof & Rear Transfer Print',
-    description:
-      'Sharp high-contrast AMG Black Series typographic graphic prepared for clean fabric transfer printing across the center roof and rear cover panels.',
-    imageUrl: '/Assets/project/design/veloura/amg-black-series-logo.png',
-    assetUrl: '/Assets/project/design/veloura/amg-black-series-logo.png',
-    ctaLabel: 'View Full Graphic',
-  },
-  {
-    id: 3,
-    title: 'Mercedes-Benz Emblem — Front Crest',
-    category: 'Emblem Graphic · Print',
-    spec: 'Front Bumper Centerline',
-    description:
-      'Precision monochrome three-pointed star emblem calibrated for the front bumper panel of the custom Veloura protective car cover.',
-    imageUrl: '/Assets/project/design/veloura/mercedes-star-logo.png',
-    assetUrl: '/Assets/project/design/veloura/mercedes-star-logo.png',
-    ctaLabel: 'View Full Graphic',
+    decals: [
+      {
+        name: 'AMG Black Series',
+        src: '/Assets/project/design/veloura/amg-black-series-logo.png',
+      },
+      {
+        name: 'Mercedes-Benz Emblem',
+        src: '/Assets/project/design/veloura/mercedes-star-logo.png',
+      },
+    ],
   },
 ];
 
 const VELOURA_CHIPS = [
   'Automotive Patterning',
   'Panel Cut Layout',
-  'Print-Ready Graphics',
-  'Decal Placement',
+  'Decal & Emblem Placement',
+  'Print-Ready Files',
   'Client Production',
 ];
 
 const VELOURA_META = [
   { label: 'Client',      value: 'Veloura Car Cover'            },
-  { label: 'Category',    value: 'Pattern & Print Design'       },
+  { label: 'Focus',       value: 'Pattern & Print Design'       },
   { label: 'Deliverable', value: 'Cutting Pattern & Decals'     },
-  { label: 'Vehicle',     value: 'Mercedes-AMG Black Series'    },
   { label: 'Status',      value: 'Completed · Production Ready' },
 ];
 
@@ -154,6 +147,8 @@ export function VelouraCoverDetail() {
     });
   };
 
+  const isSingle = VELOURA_DESIGNS.length <= 1;
+
   return (
     <div className="veloura-page">
       {/* Top Bar matching main portfolio Nav */}
@@ -195,7 +190,7 @@ export function VelouraCoverDetail() {
       </header>
 
       <main className="veloura-main">
-        {/* Section 01: Veloura Cover Overview */}
+        {/* Section 01: What Veloura Is */}
         <section className="veloura-overview" id="veloura-overview">
           <div className="container">
             <div className="section-header-row">
@@ -206,8 +201,8 @@ export function VelouraCoverDetail() {
                 </h1>
               </div>
               <p className="section-lead">
-                Custom automotive cover pattern &amp; print-ready graphic design created for
-                Veloura production and client delivery.
+                Tailored automotive cover pattern &amp; graphic design produced for Veloura
+                and delivered to clients.
               </p>
             </div>
 
@@ -215,16 +210,15 @@ export function VelouraCoverDetail() {
               <div className="veloura-overview-left">
                 <div className="veloura-copy-stack">
                   <p className="veloura-copy">
-                    <strong>Veloura</strong> is a custom automotive car cover project focused on
-                    tailored vehicle protection with clean, manufacturer-inspired branding. Each
-                    cover is engineered from vehicle-specific body panels so the fit, seams, and
-                    mirror pockets align accurately with the car&apos;s silhouette.
+                    <strong>Veloura</strong> is a custom car cover brand focused on tailored
+                    vehicle protection and clean automotive aesthetics. Every cover is built from
+                    vehicle-specific body panels so the silhouette, mirror pockets, and seams fit
+                    accurately during manufacturing.
                   </p>
                   <p className="veloura-copy">
-                    In this project, I designed the <strong>full cutting pattern layout</strong>{' '}
-                    and <strong>print-ready vector graphics</strong> — structuring the hood, roof,
-                    side flanks, rear trim, and emblem placements into production files ready to be
-                    manufactured and delivered directly to the client.
+                    My role in this project is designing the <strong>production cutting patterns</strong>{' '}
+                    and <strong>brand decal layouts</strong> — turning each car&apos;s proportions into
+                    clean, print-ready files ready to be cut, printed, and delivered to the client.
                   </p>
                 </div>
 
@@ -234,27 +228,6 @@ export function VelouraCoverDetail() {
                       {chip}
                     </span>
                   ))}
-                </div>
-
-                <div className="about-stats-row">
-                  <div className="stat-block">
-                    <div className="stat-num">
-                      03<span className="stat-accent">+</span>
-                    </div>
-                    <div className="stat-label">Production Assets</div>
-                  </div>
-                  <div className="stat-block">
-                    <div className="stat-num">
-                      07<span className="stat-accent">x</span>
-                    </div>
-                    <div className="stat-label">Cut Panels</div>
-                  </div>
-                  <div className="stat-block">
-                    <div className="stat-num">
-                      100<span className="stat-accent">%</span>
-                    </div>
-                    <div className="stat-label">Print Ready</div>
-                  </div>
                 </div>
               </div>
 
@@ -279,7 +252,7 @@ export function VelouraCoverDetail() {
           </div>
         </section>
 
-        {/* Section 02: Selected Designs (Horizontal Scroll-Stop Slideshow) */}
+        {/* Section 02: Designs Created (Horizontal Scroll-Stop when > 1 design) */}
         <section
           className={`veloura-designs${isScrollable ? ' veloura-designs--pinned' : ''}`}
           id="veloura-designs"
@@ -288,14 +261,14 @@ export function VelouraCoverDetail() {
           <div className="container">
             <div className="section-header-row">
               <div>
-                <span className="section-kicker">02 — Selected Designs</span>
+                <span className="section-kicker">02 — Designs Created</span>
                 <h2 className="section-title-xl">
-                  Pattern &amp;<br />Graphics.
+                  Cover<br />Designs.
                 </h2>
               </div>
               <div className="veloura-designs-header-right">
                 <p className="section-lead">
-                  {VELOURA_DESIGNS.length} production designs
+                  {VELOURA_DESIGNS.length} {VELOURA_DESIGNS.length === 1 ? 'design' : 'designs'}
                   {isScrollable ? ' — scroll down to slide.' : '.'}
                 </p>
                 {isScrollable && (
@@ -308,29 +281,22 @@ export function VelouraCoverDetail() {
           </div>
 
           <div className="veloura-viewport" ref={viewportRef}>
-            <div className="veloura-track" ref={trackRef}>
+            <div
+              className={`veloura-track${isSingle ? ' veloura-track--single' : ''}`}
+              ref={trackRef}
+            >
               {VELOURA_DESIGNS.map((item, idx) => {
                 const num = String(idx + 1).padStart(2, '0');
                 return (
                   <article key={item.id} className="veloura-design-card">
                     <div className="veloura-design-media">
                       <span className="veloura-design-num">{num}</span>
-                      {item.pdfUrl ? (
-                        <iframe
-                          src={`${item.pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
-                          title={item.title}
-                          className="veloura-design-pdf"
-                          loading="lazy"
-                        />
-                      ) : item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="veloura-design-img"
-                          loading="lazy"
-                          draggable={false}
-                        />
-                      ) : null}
+                      <iframe
+                        src={`${item.pdfUrl}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+                        title={item.title}
+                        className="veloura-design-pdf"
+                        loading="lazy"
+                      />
                     </div>
 
                     <div className="veloura-design-body">
@@ -342,14 +308,40 @@ export function VelouraCoverDetail() {
                       <h3 className="veloura-design-title">{item.title}</h3>
                       <p className="veloura-design-desc">{item.description}</p>
 
+                      {item.decals.length > 0 && (
+                        <div className="veloura-decal-strip">
+                          <span className="veloura-decal-label">Integrated Decals</span>
+                          <div className="veloura-decal-list">
+                            {item.decals.map(decal => (
+                              <a
+                                key={decal.name}
+                                href={decal.src}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="veloura-decal-chip"
+                                title={`View ${decal.name}`}
+                              >
+                                <img
+                                  src={decal.src}
+                                  alt={decal.name}
+                                  className="veloura-decal-thumb"
+                                  draggable={false}
+                                />
+                                <span>{decal.name}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       <div className="veloura-design-footer">
                         <a
-                          href={item.assetUrl}
+                          href={item.pdfUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="veloura-design-link"
                         >
-                          {item.ctaLabel}{' '}
+                          Open Pattern PDF{' '}
                           <span className="veloura-design-arrow" aria-hidden="true">
                             →
                           </span>
