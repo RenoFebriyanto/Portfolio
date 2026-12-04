@@ -26,6 +26,7 @@ import "~/styles/certificates.css";
 import "~/styles/skills.css";
 import "~/styles/contact.css";
 import "~/styles/veloura.css";
+import "~/styles/sword-mediaval.css";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();

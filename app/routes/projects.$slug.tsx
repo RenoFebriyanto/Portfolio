@@ -5,11 +5,13 @@ import { projects }  from '~/data/projects';
 import { ForbiddenSpaceDetail } from '~/components/project-pages/ForbiddenSpace';
 import { BiographHorizonDetail } from '~/components/project-pages/BiographHorizon';
 import { VelouraCoverDetail } from '~/components/project-pages/VelouraCover';
+import { SwordMediavalDetail } from '~/components/project-pages/SwordMediaval';
 
 const PROJECT_PAGES: Record<string, React.ComponentType> = {
   'forbidden-space': ForbiddenSpaceDetail,
   'biographhorizon':  BiographHorizonDetail,
   'veloura-cover':   VelouraCoverDetail,
+  'sword-mediaval':  SwordMediavalDetail,
 };
 
 export default function ProjectSlug() {

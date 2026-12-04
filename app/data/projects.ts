@@ -160,6 +160,24 @@ export const projects: Project[] = [
     statusLabel:   'Completed',
     year:          2026,
   },
+  {
+    id:            8,
+    slug:          'sword-mediaval',
+    title:         '3D Medieval Sword',
+    category:      '3d',
+    categoryLabel: '3D Art',
+    description:
+      'Detailed 3D medieval longsword asset modeled and textured in Blender — featuring an interactive FBX inspector with Textured, Clay, and Wireframe render passes.',
+    tags:          ['Blender', 'FBX', 'PBR Texturing', '3D Modeling'],
+    accentColor:   '#3B66F5',
+    modelPath:     '/models/3dswordmediavalmodel/SwordMediaval.glb',
+    previewImage:  '/Assets/images/3dswordmediaval/3DSwordMediavalRender.png',
+    detailPath:    '/projects/sword-mediaval',
+    link:          '/projects/sword-mediaval',
+    status:        'completed',
+    statusLabel:   'Completed',
+    year:          2026,
+  },
 ];
 
 /** Semua kategori unik dari data, plus 'all' di awal — dipakai untuk filter bar */
