@@ -92,7 +92,7 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 0.92;
 
       scene = new THREE.Scene();
 
@@ -100,23 +100,24 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
       pmremGenerator = new THREE.PMREMGenerator(renderer);
       envRT = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
       scene.environment = envRT.texture;
+      scene.environmentIntensity = 0.65;
 
       camera = new THREE.PerspectiveCamera(36, 1, 0.01, 2000);
       camera.position.set(2.4, 1.2, 3.2);
 
-      // Cool Mist Studio 3-point lighting
-      const hemiLight = new THREE.HemisphereLight(0xf4f7f9, 0x848b94, 0.85);
+      // Balanced studio 3-point lighting (avoids washing out light rock/ground textures)
+      const hemiLight = new THREE.HemisphereLight(0xf4f7f9, 0x6b7280, 0.45);
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
       keyLight.position.set(4, 6, 5);
       scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0xcfdce3, 0.95);
+      const fillLight = new THREE.DirectionalLight(0xcfdce3, 0.55);
       fillLight.position.set(-5, 2, 3);
       scene.add(fillLight);
 
-      const rimLight = new THREE.DirectionalLight(0x3b66f5, 0.65);
+      const rimLight = new THREE.DirectionalLight(0x3b66f5, 0.45);
       rimLight.position.set(0, 3, -5);
       scene.add(rimLight);
 
