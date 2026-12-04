@@ -239,7 +239,7 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
       };
 
       const dracoLoader = new DRACOLoader();
-      dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+      dracoLoader.setDecoderPath('/draco/');
 
       const loader = new GLTFLoader();
       loader.setDRACOLoader(dracoLoader);
@@ -307,7 +307,8 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
         (err: any) => {
           if (destroyed) return;
           console.warn('[SwordViewer] GLB load failed:', err);
-          setLoadError('Could not load 3D GLB model.');
+          const msg = err?.message ? ` (${err.message})` : '';
+          setLoadError(`Could not load 3D GLB model${msg}.`);
           setLoaded(true);
           dracoLoader.dispose();
         },
