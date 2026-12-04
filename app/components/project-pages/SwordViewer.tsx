@@ -254,12 +254,17 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
           const model = gltf.scene;
           let vertices = 0;
           let triangles = 0;
-          let meshes = 0;
+          const meshesToProcess: any[] = [];
 
           model.traverse((child: any) => {
-            if (!child.isMesh) return;
-            meshes += 1;
+            if (child.isMesh) {
+              meshesToProcess.push(child);
+            }
+          });
 
+          const meshes = meshesToProcess.length;
+
+          meshesToProcess.forEach((child: any) => {
             const geom = child.geometry;
             if (geom) {
               const posAttr = geom.attributes?.position;
@@ -281,7 +286,7 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
 
             originalMaterials.set(child, child.material);
 
-            // Create synchronized wireframe overlay child
+            // Create synchronized wireframe overlay child (outside traverse to avoid recursion)
             const wireMesh = new THREE.Mesh(child.geometry, wireLineMaterial);
             wireMesh.visible = modeRef.current === 'wireframe';
             wireMesh.raycast = () => {};
@@ -350,8 +355,8 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
         <div className="sword-mode-group" role="tablist" aria-label="3D Render Mode">
           {(
             [
-              { id: 'textured', label: 'Textured' },
-              { id: 'clay', label: 'Clay (Blender)' },
+              { id: 'textured', label: 'Render' },
+              { id: 'clay', label: 'Clay Render' },
               { id: 'wireframe', label: 'Wireframe' },
             ] as const
           ).map(item => (
@@ -435,9 +440,9 @@ export function SwordViewer({ mode, onModeChange, onStatsReady }: SwordViewerPro
           Drag to rotate · Scroll or + / − to zoom · Right-drag to pan
         </span>
         <span className="sword-viewer-badge">
-          {mode === 'textured' && 'PBR Textured Pass'}
-          {mode === 'clay' && 'Blender Clay Pass'}
-          {mode === 'wireframe' && 'Topology Wireframe'}
+          {mode === 'textured' && 'Render · PBR Texture'}
+          {mode === 'clay' && 'Clay Render · Blender'}
+          {mode === 'wireframe' && 'Wireframe · Topology'}
         </span>
       </div>
     </div>

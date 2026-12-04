@@ -31,23 +31,23 @@ const RENDER_PASSES: {
   {
     id: 'textured',
     num: '01',
-    title: 'Textured Pass',
-    subtitle: 'Final PBR Materials',
-    desc: 'Full material study with brushed steel blade reflections, forged metallic crossguard, and textured grip.',
+    title: 'Render',
+    subtitle: '3D Textured Viewport',
+    desc: 'Interactive 3D view with full PBR textures — brushed steel blade reflections, forged crossguard, and worn grip.',
   },
   {
     id: 'clay',
     num: '02',
     title: 'Clay Render',
-    subtitle: 'Blender Clay Process',
-    desc: 'Matte studio clay pass stripping away color & textures to evaluate pure form, bevels, and silhouette.',
+    subtitle: 'Blender Clay Viewport',
+    desc: 'Interactive 3D view with matte studio clay material to inspect pure form, bevels, and silhouette.',
   },
   {
     id: 'wireframe',
     num: '03',
-    title: 'Wireframe Pass',
-    subtitle: 'Blender Topology',
-    desc: 'Clean edge-flow and polygon density inspection across the blade fuller, guard, and hilt geometry.',
+    title: 'Wireframe',
+    subtitle: 'Topology Viewport',
+    desc: 'Interactive 3D view displaying clean mesh wireframe, edge flow, and polygon density.',
   },
 ];
 
