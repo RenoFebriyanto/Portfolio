@@ -1,20 +1,16 @@
 import { useRef, useState } from 'react';
 import { gsap, useGSAP } from '~/utils/gsap';
 
-type SkillCategory = 'All' | 'Game Dev' | '3D & Art' | 'Code & Web' | 'Tools';
-
 interface SoftwareSkill {
   id: string;
   name: string;
   short: string;
-  category: Exclude<SkillCategory, 'All'>;
+  category: 'Game Dev' | '3D & Art' | 'Code & Web' | 'Tools';
   icon: string;
   level: number;
   label: 'Beginner' | 'Intermediate' | 'Advanced';
   summary: string;
 }
-
-const CATEGORIES: SkillCategory[] = ['All', 'Game Dev', '3D & Art', 'Code & Web', 'Tools'];
 
 const SOFTWARE_SKILLS: SoftwareSkill[] = [
   {
@@ -171,131 +167,121 @@ const SOFTWARE_SKILLS: SoftwareSkill[] = [
 
 const LEARNING = ['Unreal Engine 5', 'Visual Effects', '3D Animation'];
 
+// Organic Lissajous drift presets per icon so they wander smoothly in all directions
+const DRIFT_PRESETS = [
+  { x: 16, y: -14, rot: 4, dx: 4.1, dy: 3.3 },
+  { x: -18, y: 12, rot: -5, dx: 3.6, dy: 4.4 },
+  { x: 14, y: 16, rot: 3.5, dx: 4.5, dy: 3.1 },
+  { x: -14, y: -16, rot: -4, dx: 3.8, dy: 3.9 },
+  { x: 20, y: -10, rot: 5, dx: 4.8, dy: 3.5 },
+];
+
 export function Skills() {
-  const [activeCategory, setActiveCategory] = useState<SkillCategory>('All');
-  const [activeSkillId, setActiveSkillId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [brokenIcons, setBrokenIcons] = useState<Record<string, boolean>>({});
 
-  const stageRef = useRef<HTMLDivElement>(null);
-  const floatTweensRef = useRef<Map<string, gsap.core.Tween>>(new Map());
+  const constellationRef = useRef<HTMLDivElement>(null);
+  const driftTweensRef = useRef<Map<string, gsap.core.Tween[]>>(new Map());
 
-  const visibleSkills =
-    activeCategory === 'All'
-      ? SOFTWARE_SKILLS
-      : SOFTWARE_SKILLS.filter(skill => skill.category === activeCategory);
-
-  const selectedSkill =
-    visibleSkills.find(skill => skill.id === activeSkillId) ?? null;
-
-  // Ambient weightless float + filter entrance via GSAP
   useGSAP(
     () => {
-      const stage = stageRef.current;
-      if (!stage) return;
+      const container = constellationRef.current;
+      if (!container) return;
 
-      floatTweensRef.current.forEach(tween => tween.kill());
-      floatTweensRef.current.clear();
+      driftTweensRef.current.forEach(list => list.forEach(t => t.kill()));
+      driftTweensRef.current.clear();
 
       const prefersReducedMotion =
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const items = Array.from(stage.querySelectorAll<HTMLElement>('.skill-icon-item'));
-      if (!items.length) return;
+      if (prefersReducedMotion) return;
 
-      if (prefersReducedMotion) {
-        gsap.set(items, { autoAlpha: 1, y: 0, scale: 1 });
-        return;
-      }
-
-      gsap.fromTo(
-        items,
-        { y: 18, scale: 0.92, autoAlpha: 0 },
-        {
-          y: 0,
-          scale: 1,
-          autoAlpha: 1,
-          duration: 0.45,
-          stagger: 0.035,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        },
-      );
+      const items = Array.from(container.querySelectorAll<HTMLElement>('.skill-icon-item'));
 
       items.forEach((item, idx) => {
-        const tile = item.querySelector<HTMLElement>('.skill-icon-tile');
+        const driftEl = item.querySelector<HTMLElement>('.skill-icon-drift');
         const id = item.dataset.skillId;
-        if (!tile || !id) return;
+        if (!driftEl || !id) return;
 
-        const amplitude = 4 + (idx % 3) * 1.5;
-        const rot = idx % 2 === 0 ? 1.3 : -1.3;
-        const duration = 2.6 + (idx % 4) * 0.45;
-        const delay = (idx % 5) * 0.22;
+        const preset = DRIFT_PRESETS[idx % DRIFT_PRESETS.length];
+        const phaseDelay = (idx % 7) * 0.28;
 
-        const tween = gsap.to(tile, {
-          y: -amplitude,
-          rotation: rot,
-          duration,
-          delay,
+        // Start from an organic offset so icons don't move in lockstep
+        gsap.set(driftEl, {
+          x: -preset.x * 0.4,
+          y: -preset.y * 0.4,
+          rotation: -preset.rot * 0.3,
+        });
+
+        const tweenX = gsap.to(driftEl, {
+          x: preset.x,
+          duration: preset.dx,
+          delay: phaseDelay,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
         });
 
-        floatTweensRef.current.set(id, tween);
+        const tweenY = gsap.to(driftEl, {
+          y: preset.y,
+          rotation: preset.rot,
+          duration: preset.dy,
+          delay: phaseDelay * 0.7,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+
+        driftTweensRef.current.set(id, [tweenX, tweenY]);
       });
 
       return () => {
-        floatTweensRef.current.forEach(tween => tween.kill());
-        floatTweensRef.current.clear();
+        driftTweensRef.current.forEach(list => list.forEach(t => t.kill()));
+        driftTweensRef.current.clear();
       };
     },
-    { scope: stageRef, dependencies: [activeCategory] },
+    { scope: constellationRef },
   );
 
-  const handleActivate = (id: string, tileEl: HTMLElement | null) => {
-    setActiveSkillId(id);
-    const tween = floatTweensRef.current.get(id);
-    tween?.pause();
+  const handlePauseIcon = (id: string, visualEl: HTMLElement | null) => {
+    setHoveredId(id);
+    const tweens = driftTweensRef.current.get(id);
+    tweens?.forEach(t => t.pause());
 
     if (
-      tileEl &&
+      visualEl &&
       typeof window !== 'undefined' &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      gsap.to(tileEl, {
-        y: -8,
-        rotation: 0,
-        scale: 1.07,
-        duration: 0.26,
+      gsap.to(visualEl, {
+        scale: 1.18,
+        y: -4,
+        duration: 0.28,
         ease: 'power3.out',
         overwrite: 'auto',
       });
     }
   };
 
-  const handleDeactivate = (id: string, tileEl: HTMLElement | null) => {
-    setActiveSkillId(prev => (prev === id ? null : prev));
-    const tween = floatTweensRef.current.get(id);
+  const handleResumeIcon = (id: string, visualEl: HTMLElement | null) => {
+    setHoveredId(prev => (prev === id ? null : prev));
+    const tweens = driftTweensRef.current.get(id);
 
     if (
-      tileEl &&
+      visualEl &&
       typeof window !== 'undefined' &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      gsap.to(tileEl, {
-        y: 0,
+      gsap.to(visualEl, {
         scale: 1,
-        duration: 0.3,
+        y: 0,
+        duration: 0.32,
         ease: 'power2.out',
         overwrite: 'auto',
-        onComplete: () => {
-          tween?.resume();
-        },
       });
-    } else {
-      tween?.resume();
     }
+    tweens?.forEach(t => t.resume());
   };
 
   return (
@@ -311,42 +297,15 @@ export function Skills() {
             </h2>
           </div>
           <p className="section-lead">
-            Hover or tap any software icon to inspect my proficiency level — from game
+            Hover any floating software icon to pause it and see my proficiency — from game
             engines and 3D tools to shaders and interactive web.
           </p>
         </div>
 
-        {/* Category filter bar */}
-        <div className="skills-toolbar reveal">
-          <div className="skills-filters" role="tablist" aria-label="Filter software by category">
-            {CATEGORIES.map(category => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`skills-filter-pill${isActive ? ' is-active' : ''}`}
-                  onClick={() => {
-                    setActiveCategory(category);
-                    setActiveSkillId(null);
-                  }}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-          <span className="skills-count-badge">
-            {visibleSkills.length} {visibleSkills.length === 1 ? 'tool' : 'tools'}
-          </span>
-        </div>
-
-        {/* Interactive floating software icon grid */}
-        <div className="skills-icon-stage" ref={stageRef}>
-          {visibleSkills.map((skill, idx) => {
-            const isActive = activeSkillId === skill.id;
+        {/* Borderless, box-free floating constellation */}
+        <div className="skills-constellation" ref={constellationRef}>
+          {SOFTWARE_SKILLS.map((skill, idx) => {
+            const isHovered = hoveredId === skill.id;
             const isAdvanced = skill.level >= 75;
             const isBroken = Boolean(brokenIcons[skill.id]);
 
@@ -354,111 +313,94 @@ export function Skills() {
               <div
                 key={skill.id}
                 data-skill-id={skill.id}
-                className={`skill-icon-item${isActive ? ' is-active' : ''}`}
-                style={{ '--float-index': idx } as React.CSSProperties}
+                className={`skill-icon-item${isHovered ? ' is-hovered' : ''}`}
+                style={{ '--stagger-y': `${(idx % 3) * 10}px` } as React.CSSProperties}
                 onMouseLeave={e =>
-                  handleDeactivate(
+                  handleResumeIcon(
                     skill.id,
-                    e.currentTarget.querySelector('.skill-icon-tile'),
+                    e.currentTarget.querySelector('.skill-icon-visual'),
                   )
                 }
               >
-                <button
-                  type="button"
-                  className="skill-icon-tile"
-                  aria-label={`${skill.name} — ${skill.level}% (${skill.label})`}
-                  aria-expanded={isActive}
-                  onMouseEnter={e => handleActivate(skill.id, e.currentTarget)}
-                  onFocus={e => handleActivate(skill.id, e.currentTarget)}
-                  onBlur={e => handleDeactivate(skill.id, e.currentTarget)}
-                  onClick={e => {
-                    if (isActive) {
-                      handleDeactivate(skill.id, e.currentTarget);
-                    } else {
-                      handleActivate(skill.id, e.currentTarget);
+                <div className="skill-icon-drift">
+                  <button
+                    type="button"
+                    className="skill-icon-trigger"
+                    aria-label={`${skill.name} — ${skill.level}% (${skill.label})`}
+                    onMouseEnter={e =>
+                      handlePauseIcon(
+                        skill.id,
+                        e.currentTarget.querySelector('.skill-icon-visual'),
+                      )
                     }
-                  }}
-                >
-                  <span className="skill-icon-visual">
-                    {!isBroken ? (
-                      <img
-                        src={skill.icon}
-                        alt={skill.name}
-                        className="skill-icon-img"
-                        loading="lazy"
-                        onError={() =>
-                          setBrokenIcons(prev => ({ ...prev, [skill.id]: true }))
-                        }
-                      />
-                    ) : (
-                      <span className="skill-icon-fallback">{skill.short}</span>
-                    )}
-                  </span>
-                  <span className="skill-icon-dot" aria-hidden="true" />
-                </button>
-
-                <span className="skill-icon-name">{skill.name}</span>
-
-                {/* Glassmorphic hover/focus proficiency popover */}
-                <div
-                  className={`skill-detail-popover${isActive ? ' is-visible' : ''}`}
-                  role="tooltip"
-                >
-                  <div className="skill-popover-head">
-                    <div>
-                      <span className="skill-popover-cat">{skill.category}</span>
-                      <h3 className="skill-popover-title">{skill.name}</h3>
-                    </div>
-                    <span
-                      className={`skill-tier${isAdvanced ? ' skill-tier--advanced' : ''}`}
-                    >
-                      {skill.label}
+                    onFocus={e =>
+                      handlePauseIcon(
+                        skill.id,
+                        e.currentTarget.querySelector('.skill-icon-visual'),
+                      )
+                    }
+                    onBlur={e =>
+                      handleResumeIcon(
+                        skill.id,
+                        e.currentTarget.querySelector('.skill-icon-visual'),
+                      )
+                    }
+                  >
+                    <span className="skill-icon-visual">
+                      {!isBroken ? (
+                        <img
+                          src={skill.icon}
+                          alt={skill.name}
+                          className="skill-icon-img"
+                          loading="lazy"
+                          onError={() =>
+                            setBrokenIcons(prev => ({ ...prev, [skill.id]: true }))
+                          }
+                        />
+                      ) : (
+                        <span className="skill-icon-fallback">{skill.short}</span>
+                      )}
                     </span>
-                  </div>
+                    <span className="skill-icon-name">{skill.name}</span>
+                  </button>
 
-                  <div className="skill-popover-meter">
-                    <div className="skill-popover-meter-top">
-                      <span className="skill-popover-meter-label">Proficiency</span>
-                      <span className="skill-percent">{skill.level}%</span>
+                  {/* Modern floating glassmorphic proficiency readout */}
+                  <div
+                    className={`skill-detail-popover${isHovered ? ' is-visible' : ''}`}
+                    role="tooltip"
+                  >
+                    <div className="skill-popover-head">
+                      <div>
+                        <span className="skill-popover-cat">{skill.category}</span>
+                        <h3 className="skill-popover-title">{skill.name}</h3>
+                      </div>
+                      <span
+                        className={`skill-tier${isAdvanced ? ' skill-tier--advanced' : ''}`}
+                      >
+                        {skill.label}
+                      </span>
                     </div>
-                    <div className="skill-bar-track" aria-hidden="true">
-                      <div
-                        className={`skill-bar-fill${isAdvanced ? ' skill-bar-fill--advanced' : ''}`}
-                        style={{ width: isActive ? `${skill.level}%` : '0%' }}
-                      />
-                    </div>
-                  </div>
 
-                  <p className="skill-popover-summary">{skill.summary}</p>
+                    <div className="skill-popover-meter">
+                      <div className="skill-popover-meter-top">
+                        <span className="skill-popover-meter-label">Proficiency</span>
+                        <span className="skill-percent">{skill.level}%</span>
+                      </div>
+                      <div className="skill-bar-track" aria-hidden="true">
+                        <div
+                          className={`skill-bar-fill${isAdvanced ? ' skill-bar-fill--advanced' : ''}`}
+                          style={{ width: isHovered ? `${skill.level}%` : '0%' }}
+                        />
+                      </div>
+                    </div>
+
+                    <p className="skill-popover-summary">{skill.summary}</p>
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
-
-        {/* Mobile / Touch detail inspector fallback */}
-        {selectedSkill && (
-          <div className="skill-mobile-inspector" aria-live="polite">
-            <div className="skill-popover-head">
-              <div>
-                <span className="skill-popover-cat">{selectedSkill.category}</span>
-                <h3 className="skill-popover-title">{selectedSkill.name}</h3>
-              </div>
-              <span
-                className={`skill-tier${selectedSkill.level >= 75 ? ' skill-tier--advanced' : ''}`}
-              >
-                {selectedSkill.label} · {selectedSkill.level}%
-              </span>
-            </div>
-            <div className="skill-bar-track" aria-hidden="true">
-              <div
-                className={`skill-bar-fill${selectedSkill.level >= 75 ? ' skill-bar-fill--advanced' : ''}`}
-                style={{ width: `${selectedSkill.level}%` }}
-              />
-            </div>
-            <p className="skill-popover-summary">{selectedSkill.summary}</p>
-          </div>
-        )}
 
         {/* Currently Exploring */}
         <div className="skills-exploring reveal">

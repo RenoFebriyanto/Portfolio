@@ -164,37 +164,17 @@ export function useSectionAnimations() {
         }
       });
 
-      // 4. SKILLS — filter toolbar + floating software icon stage + exploring pills
+      // 4. SKILLS — borderless floating software constellation + exploring pills
       bindReplayableSection('#skills', (section, tl) => {
         addHeaderChoreography(section, tl);
-
-        const toolbar = section.querySelector<HTMLElement>('.skills-toolbar');
-        if (toolbar) {
-          tl.fromTo(
-            toolbar,
-            { y: 18, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.45 },
-            0.18,
-          );
-        }
-
-        const stage = section.querySelector<HTMLElement>('.skills-icon-stage');
-        if (stage) {
-          tl.fromTo(
-            stage,
-            { y: 24, scale: 0.98, autoAlpha: 0 },
-            { y: 0, scale: 1, autoAlpha: 1, duration: 0.55 },
-            0.24,
-          );
-        }
 
         const iconItems = section.querySelectorAll<HTMLElement>('.skill-icon-item');
         if (iconItems.length) {
           tl.fromTo(
             iconItems,
-            { y: 22, scale: 0.88, autoAlpha: 0 },
-            { y: 0, scale: 1, autoAlpha: 1, duration: 0.48, stagger: 0.035, ease: 'power3.out' },
-            0.32,
+            { y: 24, scale: 0.85, autoAlpha: 0 },
+            { y: 0, scale: 1, autoAlpha: 1, duration: 0.5, stagger: 0.035, ease: 'power3.out' },
+            0.22,
           );
         }
 
